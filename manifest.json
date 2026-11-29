@@ -1,0 +1,17 @@
+{
+  "name": "Рандомайзер дня",
+  "short_name": "Рандомайзер",
+  "description": "Случайные дела и модификаторы на день, оценка и статистика",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14151f",
+  "theme_color": "#14151f",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
