@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14151f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Рандомайзер дня</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Рандомайзер">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --nav:#191a28f2;--pop:#262940f5;
+  --bg:#14151f;--card:#1e2030;--card2:#262940;--line:#33375a;
+  --text:#eef0ff;--muted:#9aa0c3;--accent:#ffb547;--accent2:#7c8cff;
+  --good:#4ade80;--mid:#facc15;--bad:#f87171;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;font-size:16px}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+header{padding:18px 18px 6px}
+h1{font-size:22px;margin:0}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+main{padding:8px 14px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.btn{background:var(--accent);color:#1b1300;font-weight:700;border-radius:14px;padding:14px 18px;width:100%;font-size:17px}
+.btn.ghost{background:var(--card2);color:var(--text);font-weight:600}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:11px}
+.row{display:flex;gap:8px;align-items:center}
+.pair{position:relative}
+.pair .num{position:absolute;top:12px;right:14px;color:var(--muted);font-size:13px}
+.task{font-size:19px;font-weight:700;display:flex;gap:8px;align-items:center;padding-right:80px}
+.pair .rr{position:absolute;top:8px;right:40px;background:var(--card2);border-radius:10px;width:34px;height:30px;font-size:16px}
+.pair .rr:active{transform:rotate(-90deg)}
+.dice{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:9px;
+  background:var(--card2);font-size:14px;font-weight:700;color:var(--accent)}
+.dice.m{color:var(--accent2)}
+.mods{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);border-radius:999px;padding:5px 10px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.chip b{color:var(--accent2)}
+.dur{color:var(--muted);font-size:14px;margin-top:6px}
+.dur strong{color:var(--text)}
+.status{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.status button{background:var(--card2);border-radius:10px;padding:10px 4px;font-size:14px}
+.status button.on[data-s="0"]{background:#4a2330;color:var(--bad)}
+.status button.on[data-s="1"]{background:#4a4220;color:var(--mid)}
+.status button.on[data-s="2"]{background:#1f4a32;color:var(--good)}
+.stars{display:flex;gap:4px;margin-top:10px;align-items:center}
+.stars span{color:var(--muted);font-size:13px;margin-right:6px}
+.stars button{background:none;font-size:26px;padding:0 2px;color:#444867;line-height:1}
+.stars button.on{color:var(--accent)}
+.pair.done{border-color:#2e6b48}
+.pair.part{border-color:#6b5f2e}
+.pair.fail{border-color:#6b2e3d}
+select{font:inherit;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;width:100%;margin-top:8px}
+.grade{text-align:center;padding:20px 14px}
+.grade .big{font-size:64px;font-weight:800;line-height:1}
+.grade .of{color:var(--muted);font-size:15px}
+.grade .word{font-size:18px;font-weight:700;margin-top:6px}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .4s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .v{font-size:26px;font-weight:800}
+.stat .l{color:var(--muted);font-size:13px}
+h2{font-size:16px;margin:18px 4px 6px;color:var(--muted);font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:6px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart .c i{width:100%;border-radius:5px 5px 2px 2px;background:var(--accent2);min-height:2px}
+.chart .c small{font-size:10px;color:var(--muted);margin-top:4px}
+.chart .c em{font-size:10px;font-style:normal;color:var(--text);margin-bottom:2px}
+.tline{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.tline .bar{margin:0;height:8px}
+.tline .p{text-align:right;color:var(--muted);font-size:13px}
+.hist{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.hist:last-child{border:0}
+.hist .g{font-weight:800;font-size:18px;min-width:40px;text-align:right}
+.hdet{color:var(--muted);font-size:13px;padding:0 2px 10px;display:none}
+.hdet.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--muted);padding:8px 0;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:10px}
+nav button .ic{font-size:20px}
+nav button.on{color:var(--accent)}
+label.f{display:block;color:var(--muted);font-size:14px;margin:10px 0 4px}
+input[type=number],textarea{font:inherit;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+textarea{min-height:140px;font-size:14px}
+.muted{color:var(--muted);font-size:14px}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+.empty .e{font-size:52px}
+.rolling{animation:shake .5s}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.pop{animation:pop .35s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);
+  padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.ach{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;opacity:.6;position:relative}
+.ach.got{opacity:1;border-color:var(--tc)}
+.ach .ai{font-size:30px;width:44px;height:44px;display:grid;place-items:center;background:var(--card2);border-radius:12px;flex:none;filter:grayscale(1)}
+.ach.got .ai{filter:none}
+.ach .an{font-weight:700;font-size:15px;padding-right:56px}
+.ach .ad{color:var(--muted);font-size:13px;margin-top:2px}
+.ach .ap{color:var(--muted);font-size:12px;margin-top:4px}
+.ach .tier{position:absolute;top:10px;right:12px;font-size:11px;color:var(--tc);font-weight:700}
+.achpop{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:12px;align-items:center;
+  background:var(--pop);border:1px solid var(--accent);border-radius:16px;padding:12px 14px;z-index:20;
+  transform:translateY(-160%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 10px 30px #0008}
+.achpop.on{transform:none}
+.achpop .ai{font-size:34px}
+.achpop .at{font-size:12px;font-weight:700}
+.achpop .an{font-size:17px;font-weight:800}
+.fl{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;margin:8px 0 0;scrollbar-width:none}
+.fl button{flex:none;background:var(--card2);border-radius:99px;padding:8px 13px;font-size:13px;color:var(--muted)}
+.fl button.on{background:var(--accent);color:#1b1300;font-weight:700}
+[data-theme=light]{--bg:#f3f4fa;--card:#fff;--card2:#e8eaf5;--line:#d2d6ea;--text:#1a1c2e;--muted:#5f668c;--accent:#e58a00;--accent2:#4a5de0;--good:#16a34a;--mid:#b7791f;--bad:#dc2626;--nav:#ffffffee;--pop:#fffffff5}
+[data-theme=light] .status button.on[data-s="0"]{background:#fde2e2}
+[data-theme=light] .status button.on[data-s="1"]{background:#fdf0c4}
+[data-theme=light] .status button.on[data-s="2"]{background:#d9f5e3}
+[data-theme=light] .pair.done{border-color:#86d3a3}[data-theme=light] .pair.part{border-color:#e3c765}[data-theme=light] .pair.fail{border-color:#eba0a0}
+[data-theme=light] .stars button{color:#c3c8e0}[data-theme=light] .stars button.on{color:#e58a00}
+.lvl{margin-top:8px}.lvrow{display:flex;gap:8px;align-items:baseline;font-size:15px}.lvrow span{color:var(--muted)}.lvrow .lvs{margin-left:auto;color:var(--text)}
+.lvx{color:var(--muted);font-size:11px;margin-top:3px}
+.dnav{display:flex;align-items:center;gap:8px;margin:4px 0 10px;text-align:center;font-weight:700}
+.dnav>div{flex:1}.dnav small{color:var(--accent);font-weight:600}
+.dnav button{background:var(--card2);border-radius:12px;width:44px;height:40px;font-size:16px}.dnav button:disabled{opacity:.3}
+.tbtn{margin-top:8px;background:var(--card2);border-radius:10px;padding:9px 12px;font-size:14px}
+.timer{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--card2);border-radius:12px;padding:6px 10px}
+.timer .tt{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);flex:1}
+.timer button{background:var(--card);border-radius:9px;width:38px;height:34px;font-size:16px}
+.timer.fin{outline:2px solid var(--good)}.timer.fin .tt{color:var(--good)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}.chk input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">🎲 Рандомайзер дня</h1>
+  <div class="sub" id="dateLine"></div>
+  <div class="lvl" id="lvl"></div>
+</header>
+
+<main>
+  <!-- TODAY -->
+  <section class="view on" id="v-today"></section>
+
+  <!-- STATS -->
+  <section class="view" id="v-stats"></section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-ach"></section>
+
+  <section class="view" id="v-set">
+    <div class="card"><b>Звук и вид</b>
+      <label class="chk"><input type="checkbox" id="optSound" onchange="setOpt()"> Звуки</label>
+      <label class="chk"><input type="checkbox" id="optVib" onchange="setOpt()"> Вибрация</label>
+      <label class="f">Тема</label>
+      <select id="optTheme" onchange="setOpt()"><option value="auto">Как в телефоне</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select>
+      <button class="btn small ghost" style="margin-top:10px" onclick="testSound()">▶ Проверить звук</button></div>
+    <div class="card"><b>Офлайн</b><div id="offStat" class="muted" style="margin-top:4px">—</div></div>
+    <div class="card">
+      <b>Начало нового дня</b>
+      <div class="muted">До этого часа ночи дела считаются за вчерашний день.</div>
+      <label class="f">Час (0–12)</label>
+      <input type="number" id="dayStart" min="0" max="12" step="1">
+    </div>
+    <div class="card">
+      <b>Базовая длительность дела</b>
+      <div class="muted">Модификаторы (+30 мин, ×1,5 и т. д.) применяются к этому времени.</div>
+      <label class="f">Минут</label>
+      <input type="number" id="baseMin" min="5" step="5">
+    </div>
+    <div class="card">
+      <b>Список дел</b>
+      <div class="muted">13 строк, по одной на строку. Номер = строка.</div>
+      <textarea id="tasksTxt"></textarea>
+      <button class="btn small ghost" style="margin-top:8px" onclick="resetTasks()">Вернуть стандартный</button>
+    </div>
+    <button class="btn" onclick="saveSettings()">Сохранить</button>
+    <div class="card" style="margin-top:16px">
+      <b>Резервная копия</b>
+      <div class="muted">Данные хранятся только на этом телефоне. Приложение само держит 3 последние копии (по одной за день) и раз в неделю напомнит про экспорт.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small ghost" onclick="exportData()">⬇️ Экспорт</button>
+        <button class="btn small ghost" onclick="document.getElementById('imp').click()">⬆️ Импорт</button>
+        <input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)">
+      </div>
+      <b style="display:block;margin-top:14px">Автокопии</b><div id="bakList"></div>
+    </div>
+    <div class="card">
+      <b>Как считается оценка</b>
+      <div class="muted" style="margin-top:6px;line-height:1.5">
+        Каждое дело: <b>Сделано</b> = 100 %, <b>Частично</b> = 50 %, <b>Не сделано</b> = 0 %.<br>
+        Это умножается на качество (★1–5 → 20–100 %).<br>
+        Сложные модификаторы (+время, ×1,25, ×1,5) дают бонус к весу дела, лёгкие (−15, −30) — уменьшают.<br>
+        Все 5 дел сделаны — +5 % бонус.<br>
+        Итог переводится в 12-балльную шкалу.<br>
+        <b>Перебросы:</b> 2 в день бесплатно, каждый следующий −0,5 балла.<br>
+        <b>Опыт:</b> за день 10 XP × оценка, +5 за каждое дело, +20 за все 5; за достижения 20–500 XP по уровню.<br>
+        <b>Щит серии:</b> раз в месяц один пропущенный день не обрывает серию (на «Дней подряд», не на достижения).
+      </div>
+    </div>
+    <button class="btn ghost" style="margin-top:6px;color:var(--bad)" onclick="wipe()">Удалить все данные</button>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="today"><span class="ic">🎲</span>Сегодня</button>
+  <button data-v="stats"><span class="ic">📊</span>Статистика</button>
+  <button data-v="ach"><span class="ic">🏆</span>Награды</button>
+  <button data-v="set"><span class="ic">⚙️</span>Настройки</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="achpop" id="achPop"></div>
+
+<script>
+/* ---------- data ---------- */
+const DEFAULT_TASKS=["Уравнения","Кино","Уроки","Украинский язык","Математика","История Украины","Английский","Блендер","Пайтон","Спорт","Записи идей","Рисование","На выбор"];
+const MODS=[
+  {n:"Ничего"},
+  {n:"+30 мин",add:30},
+  {n:"+1 час",add:60},
+  {n:"Перерыв на 30 мин"},
+  {n:"−15 мин",add:-15},
+  {n:"−30 мин",add:-30},
+  {n:"Двойной модификатор"},
+  {n:"×1,25",mul:1.25},
+  {n:"×1,5",mul:1.5},
+  {n:"Без видео на фоне",dbl:"Без видео и без музыки"},
+  {n:"Позвонить Эрику"},
+  {n:"Сделать чай",dbl:"Сделать чай и взять поесть"},
+  {n:"Поесть"}
+];
+const KEY="dayRandomizer.v1";
+let mem=null,restoredFromBak=false;
+function load(){
+  try{const s=localStorage.getItem(KEY);if(s)return JSON.parse(s)}catch(e){if(mem)return mem}
+  try{const a=JSON.parse(localStorage.getItem(KEY+'.bak'))||[];if(a.length){const d=JSON.parse(a[a.length-1].data);if(d&&d.days){restoredFromBak=true;return d}}}catch(e){}
+  return mem||{settings:{base:60,tasks:DEFAULT_TASKS.slice()},days:{}};
+}
+function save(){
+  mem=db;
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+  if(typeof checkAch==="function"){checkAch();checkLevel();autoBackup();renderHdr()}
+}
+let db=load();
+if(!db.settings)db.settings={base:60,tasks:DEFAULT_TASKS.slice()};
+if(!db.days)db.days={};
+if(!db.firstSeen)db.firstSeen=Date.now();
+if(db.settings.tasks[0]==="Уровни")db.settings.tasks[0]="Уравнения";
+if(db.settings.tasks[1]==="Видео")db.settings.tasks[1]="Кино";
+
+const $=id=>document.getElementById(id);
+const r13=()=>1+Math.floor(Math.random()*13);
+const pad=n=>String(n).padStart(2,"0");
+function todayKey(d=new Date()){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function shifted(){return new Date(Date.now()-(db.settings.dayStart??5)*3600e3)}
+function curKey(){return todayKey(shifted())}
+function fmtDate(k,long){
+  const [y,m,d]=k.split("-").map(Number);const dt=new Date(y,m-1,d);
+  return dt.toLocaleDateString("ru-RU",long?{weekday:"long",day:"numeric",month:"long"}:{day:"numeric",month:"short"});
+}
+function fmtMin(m){const h=Math.floor(m/60),mm=m%60;return h?(h+" ч"+(mm?" "+mm+" мин":"")):mm+" мин"}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+
+/* ---------- rolling ---------- */
+function rollPair(){
+  const t=r13();
+  let m=r13();
+  const pair={t,m,sub:[],status:null,q:0,choice:null};
+  if(m===7){ // double: two more modifiers (no nested doubles)
+    let a,b;do{a=r13()}while(a===7);do{b=r13()}while(b===7);
+    pair.sub=[a,b];
+  }
+  return pair;
+}
+function effMods(p){return p.m===7?p.sub:[p.m]}
+function modLabels(p){
+  const ms=effMods(p);
+  if(ms.length===2&&ms[0]===ms[1]&&MODS[ms[0]-1].dbl)return [{i:ms[0],n:MODS[ms[0]-1].dbl+" (×2)"}];
+  return ms.map(i=>({i,n:MODS[i-1].n}));
+}
+function duration(p){
+  let add=0,mul=1;
+  effMods(p).forEach(i=>{const M=MODS[i-1];if(M.add)add+=M.add;if(M.mul)mul*=M.mul});
+  let d=(db.settings.base+add)*mul;
+  return Math.max(5,Math.round(d/5)*5);
+}
+function weight(p){ // harder day → heavier
+  return duration(p)/db.settings.base;
+}
+
+/* ---------- scoring ---------- */
+function dayScore(day){
+  let sw=0,ss=0,allDone=true;
+  day.pairs.forEach(p=>{
+    const w=weight(p);sw+=w;
+    const comp=p.status===2?1:p.status===1?.5:0;
+    if(p.status!==2)allDone=false;
+    const q=(p.q||4)/5;
+    ss+=w*comp*q;
+  });
+  let pct=sw?ss/sw*100:0;
+  if(allDone)pct+=5;
+  pct-=Math.max(0,(day.rerolls||0)-FREE_RR)*RR_PEN/12*100;
+  pct=Math.max(0,Math.min(100,pct));
+  const g=pct<=0?0:Math.max(1,Math.round(pct/100*12));
+  return {pct:Math.round(pct),grade:g};
+}
+function gradeWord(g){
+  if(g>=12)return "🏆 Идеальный день";
+  if(g>=10)return "🔥 Отлично";
+  if(g>=7)return "👍 Хорошо";
+  if(g>=4)return "🙂 Неплохо";
+  if(g>=1)return "😐 Слабовато";
+  return "—";
+}
+function gradeColor(g){return g>=10?"var(--good)":g>=7?"var(--accent)":g>=4?"var(--mid)":"var(--bad)"}
+
+/* ---------- today view ---------- */
+/* ---------- helpers: sound, theme, xp, backup ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nKey=n=>{const dt=new Date(n*864e5);return dt.getUTCFullYear()+"-"+pad(dt.getUTCMonth()+1)+"-"+pad(dt.getUTCDate())};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const FREE_RR=2,RR_PEN=0.5;
+let AC=null;
+function actx(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+if(document.addEventListener)document.addEventListener("pointerdown",()=>actx(),{passive:true});
+function tone(seq){
+  if(db.settings.sound===false)return;const c=actx();if(!c)return;
+  try{let t=c.currentTime+0.02;
+    seq.forEach(([f,d])=>{const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+0.05);t+=d*0.85})}catch(e){}
+}
+function buzz(p){if(db.settings.vib!==false&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+const SND={b:[[660,.12],[880,.2]],s:[[660,.1],[880,.1],[1100,.22]],g:[[523,.1],[659,.1],[784,.1],[1046,.3]],
+  l:[[523,.1],[659,.1],[784,.1],[1046,.12],[1318,.38]],m:[[392,.1],[523,.1],[659,.1],[784,.1],[1046,.1],[1318,.1],[1568,.55]]};
+const VIB={b:[40],s:[40,60,40],g:[60,50,60,50,120],l:[80,50,80,50,80,50,200],m:[100,60,100,60,100,60,100,60,400]};
+function applyTheme(){
+  const t=db.settings.theme||"auto";
+  const light=t==="light"||(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches);
+  if(document.documentElement)document.documentElement.dataset.theme=light?"light":"dark";
+  const m=document.querySelector&&document.querySelector('meta[name="theme-color"]');if(m)m.content=light?"#f3f4fa":"#14151f";
+}
+const XPT={b:20,s:50,g:100,l:250,m:500};
+const xpFor=L=>40*(L-1)*(L-1);
+const levelOf=x=>Math.floor(Math.sqrt(x/40))+1;
+const TITLES=[[1,"Новичок"],[3,"Ученик"],[6,"Практик"],[10,"Знаток"],[15,"Мастер"],[20,"Эксперт"],[30,"Гроссмейстер"],[40,"Легенда"],[50,"Миф"]];
+const titleOf=L=>TITLES.filter(t=>L>=t[0]).pop()[1];
+function calcXP(){
+  let dx=0;
+  Object.values(db.days).forEach(day=>{
+    if(!day.pairs.some(p=>p.status!==null))return;
+    const s=dayScore(day);dx+=s.grade*10+day.pairs.filter(p=>p.status===2).length*5+(day.pairs.every(p=>p.status===2)?20:0);
+  });
+  let ax=0;const by={};ACH.forEach(a=>by[a.id]=a);
+  Object.keys(db.ach||{}).forEach(id=>{if(by[id])ax+=XPT[by[id].t]});
+  return {days:dx,ach:ax,total:dx+ax};
+}
+function checkLevel(silent){
+  const L=levelOf(calcXP().total);
+  if(db.lvl===undefined){db.lvl=L;persist();return}
+  if(L>db.lvl){db.lvl=L;persist();if(!silent){toast("🆙 Уровень "+L+" · "+titleOf(L));tone(SND.g);buzz([80,60,80])}}
+  else if(L<db.lvl){db.lvl=L;persist()}
+}
+function streakInfo(){
+  const S=Object.keys(db.days).filter(k=>db.days[k].pairs.some(p=>p.status!==null)&&dayScore(db.days[k]).grade>0).sort();
+  const cm=curKey().slice(0,7);
+  if(!S.length)return {streak:0,used:[],shieldFree:true};
+  const set=new Set(S),first=kNum(S[0]);
+  let n=kNum(curKey());if(!set.has(nKey(n)))n--;
+  let streak=0,used=[],prev=false;
+  while(n>=first){
+    const k=nKey(n);
+    if(set.has(k)){streak++;prev=false}
+    else{const m=k.slice(0,7);if(!prev&&!used.includes(m)){used.push(m);prev=true}else break}
+    n--;
+  }
+  return {streak,used,shieldFree:!used.includes(cm)};
+}
+function renderHdr(){
+  const e=$("lvl");if(!e)return;
+  const x=calcXP(),L=levelOf(x.total),b=xpFor(L),nx=xpFor(L+1),si=streakInfo();
+  e.innerHTML=`<div class="lvrow"><b>Ур. ${L}</b><span>${titleOf(L)}</span><span class="lvs">🔥 ${si.streak} ${si.shieldFree?"🛡️":""}</span></div>
+    <div class="bar" style="height:6px;margin-top:4px"><i style="width:${(x.total-b)/(nx-b)*100}%"></i></div>
+    <div class="lvx">${x.total-b} / ${nx-b} XP до следующего уровня</div>`;
+}
+/* auto backup */
+const BK=KEY+".bak";let lastBak=0;
+function bakRead(){try{return JSON.parse(localStorage.getItem(BK))||[]}catch(e){return[]}}
+function autoBackup(force){
+  const now=Date.now();if(!force&&now-lastBak<60000)return;lastBak=now;
+  if(!Object.keys(db.days).length)return;
+  try{
+    let a=bakRead();const k=curKey();
+    const snap={k,t:now,n:Object.keys(db.days).length,data:JSON.stringify(db)};
+    const i=a.findIndex(x=>x.k===k);if(i>=0)a[i]=snap;else a.push(snap);
+    a=a.sort((x,y)=>x.k<y.k?-1:1).slice(-3);
+    try{localStorage.setItem(BK,JSON.stringify(a))}catch(e){localStorage.setItem(BK,JSON.stringify(a.slice(-1)))}
+  }catch(e){}
+}
+if(document.addEventListener)document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)autoBackup(true);else tick();
+});
+function restoreBak(i){
+  const a=bakRead();if(!a[i])return;
+  if(!confirm("Заменить текущие данные копией от "+fmtDate(a[i].k)+"?"))return;
+  try{db=JSON.parse(a[i].data);save();renderSet();renderHdr();toast("Восстановлено ✓")}catch(e){toast("Копия повреждена")}
+}
+function renderBak(){
+  const a=bakRead().map((x,i)=>({x,i})).reverse();
+  $("bakList").innerHTML=a.length?a.map(({x,i})=>`<div class="hist"><span>${fmtDate(x.k)} · ${x.n} дн. · ${new Date(x.t).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}</span>
+    <button class="btn small ghost" onclick="restoreBak(${i})">Восстановить</button></div>`).join(""):`<div class="muted">Копий пока нет — появятся после первых отметок.</div>`;
+}
+function renderOpts(){
+  $("optSound").checked=db.settings.sound!==false;$("optVib").checked=db.settings.vib!==false;$("optTheme").value=db.settings.theme||"auto";renderBak();
+}
+function setOpt(){
+  db.settings.sound=$("optSound").checked;db.settings.vib=$("optVib").checked;db.settings.theme=$("optTheme").value;
+  save();applyTheme();
+}
+function testSound(){actx();tone(SND.l);buzz(VIB.l)}
+
+/* week summary */
+function weekRaw(mon){
+  const a=[];for(let i=0;i<7;i++){const k=nKey(mon+i),d=db.days[k];if(d&&d.pairs.some(p=>p.status!==null))a.push({k,day:d,...dayScore(d)})}return a;
+}
+function weekSum(mon){
+  const a=weekRaw(mon);if(!a.length)return null;
+  const avg=a.reduce((t,x)=>t+x.grade,0)/a.length;
+  const best=a.reduce((m,x)=>x.grade>m.grade?x:m),worst=a.reduce((m,x)=>x.grade<m.grade?x:m);
+  const per={};let done=0,tot=0,rr=0,min=0;
+  a.forEach(x=>{rr+=x.day.rerolls||0;x.day.pairs.forEach(p=>{
+    const t=taskOf(p),c=p.status===2?1:p.status===1?.5:0;per[t]=per[t]||{n:0,s:0};per[t].n++;per[t].s+=c;tot++;if(p.status===2)done++;min+=duration(p)*c})});
+  const L=Object.entries(per).filter(([t,v])=>v.n>=2).map(([t,v])=>({t:+t,r:v.s/v.n}));
+  const hard=L.length?L.reduce((m,x)=>x.r<m.r?x:m):null,fav=L.length?L.reduce((m,x)=>x.r>m.r?x:m):null;
+  const pa=weekRaw(mon-7);const prevAvg=pa.length?pa.reduce((t,x)=>t+x.grade,0)/pa.length:null;
+  return {a,avg,best,worst,done,tot,rr,min,hard:hard&&hard.r<1?hard:null,fav:fav&&fav.r>0?fav:null,prevAvg,
+    perfect:a.filter(x=>x.grade===12).length};
+}
+function weekMon(offset){const k=curKey();return kNum(k)-((kDow(k)+6)%7)+offset*7}
+function weekCard(s,title,close){
+  if(!s)return `<div class="card"><b>${title}</b><div class="muted" style="margin-top:4px">Пока нет отметок за эту неделю.</div></div>`;
+  const T=db.settings.tasks;
+  const tr=s.prevAvg==null?"":` <span style="color:${s.avg>=s.prevAvg?"var(--good)":"var(--bad)"}">${s.avg>=s.prevAvg?"▲":"▼"} ${Math.abs(s.avg-s.prevAvg).toFixed(1)}</span>`;
+  const verdict=s.avg>=10?"Отличная неделя! 🔥":s.avg>=7?"Хорошая неделя 👍":s.avg>=4?"Неплохо, есть куда расти 🙂":"Тяжёлая неделя — следующая будет лучше 💪";
+  return `<div class="card"><b>${title}</b>
+    <div style="font-size:30px;font-weight:800;margin:6px 0">${s.avg.toFixed(1)}<span class="muted"> / 12 средняя</span>${tr}</div>
+    <div class="muted" style="line-height:1.6">${verdict}<br>
+    Дней с отметками: <b style="color:var(--text)">${s.a.length}</b> · сделано дел: <b style="color:var(--text)">${s.done}/${s.tot}</b><br>
+    Лучший день: <b style="color:var(--text)">${fmtDate(s.best.k)} (${s.best.grade})</b> · худший: ${fmtDate(s.worst.k)} (${s.worst.grade})<br>
+    ${s.fav?`Лучше всего шло: <b style="color:var(--text)">${esc(T[s.fav.t-1])}</b> (${Math.round(s.fav.r*100)}%)<br>`:""}
+    ${s.hard?`Чаще всего подводило: <b style="color:var(--text)">${esc(T[s.hard.t-1])}</b> (${Math.round(s.hard.r*100)}%)<br>`:""}
+    В делах: ${fmtMin(Math.round(s.min))}${s.perfect?` · идеальных дней: ${s.perfect}`:""}${s.rr?` · перебросов: ${s.rr}`:""}</div>
+    ${close?`<button class="btn small ghost" style="margin-top:10px" onclick="closeWeek()">Ок, закрыть</button>`:""}</div>`;
+}
+function closeWeek(){db.weekSeen=weekMon(-1);save();renderToday()}
+
+/* ---------- today view ---------- */
+let viewKey=null,keepView=false;
+const vk=()=>viewKey||curKey();
+const isToday=()=>vk()===curKey();
+function goDay(d){const n=kNum(vk())+d;if(n>kNum(curKey()))return;const k=nKey(n);viewKey=k===curKey()?null:k;renderToday()}
+function openDay(k){viewKey=k===curKey()?null:k;keepView=true;document.querySelector('nav button[data-v="today"]').click()}
+function navHtml(){
+  const k=vk(),t=isToday();
+  return `<div class="dnav"><button onclick="goDay(-1)">◀</button><div>${t?"Сегодня":fmtDate(k,true)}${t?"":`<br><small>правка прошлого дня</small>`}</div><button onclick="goDay(1)" ${t?"disabled":""}>▶</button></div>`+
+    (t?"":`<button class="btn small ghost" style="margin-bottom:8px" onclick="viewKey=null;renderToday()">↩ К сегодняшнему дню</button>`);
+}
+function notices(){
+  let h="";
+  const n=Object.values(db.days).filter(d=>d.pairs.some(p=>p.status!==null)).length;
+  const pw=weekMon(-1);
+  if(db.weekSeen!==pw){const s=weekSum(pw);if(s)h+=weekCard(s,"📋 Итог прошлой недели",true)}
+  const last=db.lastExport||db.firstSeen||Date.now();
+  if(n>=3&&Date.now()-last>7*864e5&&Date.now()>(db.snooze||0))
+    h+=`<div class="card"><b>💾 Пора сделать копию</b><div class="muted" style="margin:4px 0 10px">Последний экспорт был больше недели назад. Сохрани файл — так данные не пропадут, даже если браузер их сотрёт.</div>
+      <div class="row"><button class="btn small" onclick="exportData();renderToday()">Экспорт</button><button class="btn small ghost" onclick="db.snooze=Date.now()+2*864e5;save();renderToday()">Позже</button></div></div>`;
+  return h;
+}
+function tLeft(){const t=db.timer;if(!t)return 0;return t.run?Math.max(0,t.end-Date.now()):t.left}
+function fmtClock(ms){const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return (h?h+":"+pad(m):m)+":"+pad(c)}
+function timerHtml(p,i){
+  if(!isToday())return "";
+  const t=db.timer,mine=t&&t.k===curKey()&&t.i===i;
+  if(!mine)return `<button class="tbtn" onclick="timerStart(${i})">▶️ Таймер · ${fmtMin(duration(p))}</button>`;
+  return `<div class="timer ${t.done?"fin":""}"><span class="tt" id="tm${i}">${fmtClock(tLeft())}</span>${t.done?`<span class="muted">⏰ Время вышло!</span>`:t.run?`<button onclick="timerPause()">⏸</button>`:`<button onclick="timerResume()">▶️</button>`}<button onclick="timerStop()">⏹</button></div>`;
+}
+function timerStart(i){
+  const t=db.timer;if(t&&!t.done&&!confirm("Уже идёт другой таймер. Заменить его?"))return;
+  const ms=duration(cur().pairs[i])*60000;actx();
+  db.timer={k:curKey(),i,left:ms,end:Date.now()+ms,run:true,done:false};save();renderToday();startTick();
+}
+function timerPause(){const t=db.timer;if(!t||!t.run)return;t.left=Math.max(0,t.end-Date.now());t.run=false;save();renderToday()}
+function timerResume(){const t=db.timer;if(!t||t.run||t.done)return;t.end=Date.now()+t.left;t.run=true;save();renderToday();startTick()}
+function timerStop(){db.timer=null;save();renderToday()}
+let tickId=null;
+function startTick(){if(!tickId)tickId=setInterval(tick,500)}
+function stopTick(){if(tickId){clearInterval(tickId);tickId=null}}
+function tick(){
+  const t=db.timer;if(!t||!t.run){stopTick();return}
+  const left=tLeft(),e=$("tm"+t.i);if(e&&t.k===curKey())e.textContent=fmtClock(left);
+  if(left<=0){
+    t.done=true;t.run=false;t.left=0;stopTick();save();
+    const d=db.days[t.k],p=d&&d.pairs[t.i];
+    alarm(p?(p.t===13&&p.choice?db.settings.tasks[p.choice-1]:db.settings.tasks[p.t-1]):"");renderToday();
+  }
+}
+function alarm(name){
+  toast("⏰ Время вышло"+(name?": "+name:""));
+  const a=[[880,.18],[880,.18],[880,.18],[1175,.5]];tone(a);setTimeout(()=>tone(a),1500);setTimeout(()=>tone(a),3000);
+  buzz([300,150,300,150,600]);
+}
+
+function renderToday(anim){
+  const k=vk();const day=db.days[k];const v=$("v-today");const td=isToday();
+  $("dateLine").textContent=fmtDate(k,true);renderHdr();
+  if(!day){
+    v.innerHTML=navHtml()+(td?notices():"")+`<div class="empty"><div class="e" id="bigDice">🎲</div>
+      <p>${td?"На сегодня ещё нет дел.":"В этот день дел не было."}<br>Брось кубики — выпадет 5 пар «дело + модификатор».</p></div>
+      <button class="btn" onclick="newDay()">Бросить кубики${td?"":" за этот день"}</button>`;
+    return;
+  }
+  const T=db.settings.tasks;
+  let html="";
+  day.pairs.forEach((p,i)=>{
+    const cls=p.status===2?"done":p.status===1?"part":p.status===0?"fail":"";
+    const tName=p.t===13&&p.choice?`${T[12]}: ${T[p.choice-1]}`:T[p.t-1];
+    const mods=modLabels(p).map(x=>`<span class="chip"><b>${x.i}</b>${x.n}</span>`).join("");
+    const dbl=p.m===7?`<span class="chip"><b>7</b>Двойной →</span>`:"";
+    let choose="";
+    if(p.t===13){
+      choose=`<select onchange="setChoice(${i},this.value)"><option value="">— выбери дело —</option>`+
+        T.slice(0,12).map((n,j)=>`<option value="${j+1}" ${p.choice===j+1?"selected":""}>${n}</option>`).join("")+`</select>`;
+    }
+    const stars=p.status===1||p.status===2?`<div class="stars"><span>Качество</span>`+
+      [1,2,3,4,5].map(s=>`<button class="${s<=p.q?"on":""}" onclick="setQ(${i},${s})">★</button>`).join("")+`</div>`:"";
+    html+=`<div class="card pair ${cls} ${anim?"pop":""}" style="animation-delay:${i*70}ms">
+      <span class="num">#${i+1}</span>
+      <button class="rr" onclick="rerollPair(${i})" title="Перебросить пару">🔄</button>
+      <div class="task"><span class="dice">${p.t}</span>${tName}</div>
+      ${choose}
+      <div class="mods"><span class="dice m" style="height:26px;min-width:26px">${p.m}</span>${dbl}${mods}</div>
+      <div class="dur">Время: <strong>${fmtMin(duration(p))}</strong></div>
+      ${timerHtml(p,i)}
+      <div class="status">
+        <button data-s="0" class="${p.status===0?"on":""}" onclick="setS(${i},0)">✗ Не сделал</button>
+        <button data-s="1" class="${p.status===1?"on":""}" onclick="setS(${i},1)">◐ Частично</button>
+        <button data-s="2" class="${p.status===2?"on":""}" onclick="setS(${i},2)">✓ Сделал</button>
+      </div>${stars}</div>`;
+  });
+  const sc=dayScore(day);
+  const marked=day.pairs.filter(p=>p.status!==null).length;
+  const total=day.pairs.reduce((a,p)=>a+duration(p),0);
+  const rr=day.rerolls||0,pen=Math.max(0,rr-FREE_RR);
+  const rrTxt=rr?` · перебросов: ${rr}${pen?` (штраф −${(pen*RR_PEN).toString().replace(".",",")})`:` из ${FREE_RR} бесплатных`}`:"";
+  html=navHtml()+(td?notices():"")+`<div class="card grade">
+      <div class="big" style="color:${gradeColor(sc.grade)}">${sc.grade}</div>
+      <div class="of">из 12 · ${sc.pct}%</div>
+      <div class="word">${gradeWord(sc.grade)}</div>
+      <div class="bar"><i style="width:${sc.pct}%"></i></div>
+      <div class="muted" style="margin-top:8px">Отмечено ${marked}/5 · план на ${fmtMin(total)}${rrTxt}</div>
+    </div>`+html+
+    `<div class="card"><b>📝 Заметка к дню</b><textarea id="dayNote" style="min-height:80px;margin-top:8px" placeholder="Как прошёл день, мысли, идеи…" onchange="saveNote(this.value)">${esc(day.note||"")}</textarea></div>`+
+    (marked===0?`<button class="btn ghost" style="margin-top:4px" onclick="reroll()">🔄 Перебросить всё</button>`:"");
+  v.innerHTML=html;
+}
+function saveNote(t){const d=db.days[vk()];if(d){d.note=t.trim()||undefined;save()}}
+function newDay(){
+  const d=$("bigDice");if(d)d.classList.add("rolling");
+  const key=vk();
+  setTimeout(()=>{
+    db.days[key]={pairs:Array.from({length:5},rollPair)};
+    save();renderToday(true);
+  },450);
+}
+function reroll(){
+  if(!confirm("Перебросить все 5 пар? Это считается как 1 переброс."))return;
+  const old=cur();
+  db.days[vk()]={pairs:Array.from({length:5},rollPair),rerolls:(old.rerolls||0)+1,note:old.note};
+  if(db.timer&&db.timer.k===vk())db.timer=null;
+  save();renderToday(true);rrToast(db.days[vk()].rerolls);
+}
+function rrToast(n){if(n>FREE_RR)toast("Переброс №"+n+": −"+RR_PEN.toString().replace(".",",")+" балла")}
+function rerollPair(i){
+  const day=cur();const p=day.pairs[i];
+  if(p.status!==null&&!confirm("Пара уже отмечена. Перебросить и сбросить отметку?"))return;
+  const extra=(day.rerolls||0)+1>FREE_RR;
+  if(extra&&!confirm("Бесплатные перебросы кончились. Этот переброс снимет 0,5 балла. Перебросить?"))return;
+  day.pairs[i]=rollPair();
+  day.rerolls=(day.rerolls||0)+1;
+  if(db.timer&&db.timer.k===vk()&&db.timer.i===i)db.timer=null;
+  save();renderToday();
+  const cards=document.querySelectorAll("#v-today .pair");
+  if(cards[i])cards[i].classList.add("pop");
+  toast(extra?"Пара #"+(i+1)+" переброшена · −0,5":"Пара #"+(i+1)+" переброшена");
+}
+function cur(){return db.days[vk()]}
+function setS(i,s){
+  const p=cur().pairs[i];
+  p.status=p.status===s?null:s;if(isToday())p.ts=Date.now();
+  if((p.status===1||p.status===2)&&!p.q)p.q=4;
+  if(p.status!==null&&db.timer&&db.timer.k===vk()&&db.timer.i===i)db.timer=null;
+  save();renderToday();
+  if(cur().pairs.every(x=>x.status===2))toast("Все 5 дел сделаны! +5% бонус 🎉");
+}
+function setQ(i,q){cur().pairs[i].q=q;save();renderToday()}
+function setChoice(i,v){cur().pairs[i].choice=v?Number(v):null;save();renderToday()}
+
+function renderStats(){
+  const v=$("v-stats");const T=db.settings.tasks;
+  const keys=Object.keys(db.days).sort();
+  const scored=keys.map(k=>({k,day:db.days[k],...dayScore(db.days[k])})).filter(x=>x.day.pairs.some(p=>p.status!==null));
+  if(!scored.length){v.innerHTML=`<div class="empty"><div class="e">📊</div><p>Статистика появится, когда отметишь хотя бы одно дело.</p></div>`;return}
+  const avg=(scored.reduce((a,x)=>a+x.grade,0)/scored.length).toFixed(1);
+  const best=Math.max(...scored.map(x=>x.grade));
+  // streak of consecutive days (ending today or yesterday) with grade>=1
+  const si=streakInfo();const streak=si.streak;
+  let doneCnt=0,minutes=0;
+  const per={};
+  scored.forEach(x=>x.day.pairs.forEach(p=>{
+    const t=p.t===13&&p.choice?p.choice:p.t;
+    per[t]=per[t]||{n:0,s:0};per[t].n++;
+    const c=p.status===2?1:p.status===1?.5:0;per[t].s+=c;
+    if(p.status===2)doneCnt++;
+    minutes+=Math.round(duration(p)*c);
+  }));
+  // chart last 14
+  const last=[];const dd=shifted();dd.setDate(dd.getDate()-13);
+  for(let i=0;i<14;i++){const k=todayKey(dd);const f=scored.find(x=>x.k===k);last.push({k,g:f?f.grade:0});dd.setDate(dd.getDate()+1)}
+  const chart=last.map(x=>`<div class="c"><em>${x.g||""}</em><i style="height:${x.g/12*100}%;background:${x.g?gradeColor(x.g):"var(--card2)"}"></i><small>${Number(x.k.slice(8))}</small></div>`).join("");
+  const tl=Object.keys(per).map(Number).sort((a,b)=>per[b].s/per[b].n-per[a].s/per[a].n).map(t=>{
+    const pc=Math.round(per[t].s/per[t].n*100);
+    return `<div class="tline"><span>${T[t-1]}</span><div class="bar"><i style="width:${pc}%"></i></div><span class="p">${pc}% · ${per[t].n}</span></div>`}).join("");
+  const hist=scored.slice().reverse().slice(0,30).map((x,i)=>{
+    const det=x.day.pairs.map(p=>{
+      const s=p.status===2?"✓":p.status===1?"◐":p.status===0?"✗":"·";
+      const tn=p.t===13&&p.choice?T[p.choice-1]:T[p.t-1];
+      return `${s} ${tn} — ${modLabels(p).map(m=>m.n).join(", ")}`}).join("<br>")+
+      (x.day.rerolls?`<br>🔄 Перебросов: ${x.day.rerolls}`:"")+(x.day.note?`<br>📝 ${esc(x.day.note)}`:"")+
+      `<br><button class="btn small ghost" style="margin-top:8px" onclick="openDay('${x.k}')">✏️ Открыть и исправить</button>`;
+    return `<div class="hist" onclick="document.getElementById('hd${i}').classList.toggle('on')">
+      <span>${fmtDate(x.k)}</span><span class="muted">${x.pct}%</span>
+      <span class="g" style="color:${gradeColor(x.grade)}">${x.grade}</span></div>
+      <div class="hdet" id="hd${i}">${det}</div>`}).join("");
+  v.innerHTML=`<div class="stats">
+    <div class="stat"><div class="v">${avg}</div><div class="l">Средняя оценка</div></div>
+    <div class="stat"><div class="v">${best}</div><div class="l">Лучшая оценка</div></div>
+    <div class="stat"><div class="v">${streak} 🔥</div><div class="l">Дней подряд · ${si.shieldFree?"🛡️ щит есть":"щит использован"}</div></div>
+    <div class="stat"><div class="v">${scored.length}</div><div class="l">Дней всего</div></div>
+    <div class="stat"><div class="v">${doneCnt}</div><div class="l">Дел сделано</div></div>
+    <div class="stat"><div class="v">${Math.round(minutes/60)} ч</div><div class="l">Времени в делах</div></div>
+  </div>
+  ${(()=>{const x=calcXP(),L=levelOf(x.total);return `<div class="card"><b>Уровень ${L} · ${titleOf(L)}</b><div class="muted" style="margin-top:4px">Всего ${x.total} XP: за дни ${x.days}, за достижения ${x.ach}. До следующего уровня: ${xpFor(L+1)-x.total} XP.</div></div>`})()}
+  <h2>Недели</h2>${weekCard(weekSum(weekMon(0)),"Эта неделя")}${weekCard(weekSum(weekMon(-1)),"Прошлая неделя")}
+  <h2>Оценки за 14 дней</h2><div class="card"><div class="chart">${chart}</div></div>
+  <h2>Выполнение по делам</h2><div class="card">${tl}<div class="muted" style="margin-top:6px">% выполнения · сколько раз выпадало</div></div>
+  <h2>История (нажми на день)</h2><div class="card">${hist}</div>`;
+}
+
+/* ---------- achievements ---------- */
+const TIERS={b:{n:"Бронза",c:"#cd8a4a"},s:{n:"Серебро",c:"#c3cbe0"},g:{n:"Золото",c:"#ffd34d"},l:{n:"Легенда",c:"#c08cff"},m:{n:"Миф",c:"#ff5c8a"}};
+const kNum=k=>{const [y,m,d]=k.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const kDow=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).getDay()};
+const taskOf=p=>p.t===13?(p.choice||13):p.t;
+const has=(p,m)=>effMods(p).includes(m);
+const isDbl=(p,m)=>p.m===7&&p.sub[0]===m&&p.sub[1]===m;
+const yes=b=>[b?1:0,1];
+
+function achCtx(){
+  const days=Object.keys(db.days).sort().map(k=>({k,day:db.days[k]}));
+  const S=days.filter(x=>x.day.pairs.some(p=>p.status!==null)).map(x=>({...x,...dayScore(x.day)}));
+  const pairs=[];days.forEach(x=>x.day.pairs.forEach(p=>pairs.push(p)));
+  const D=pairs.filter(p=>p.status===2);
+  const task={};D.forEach(p=>{const t=taskOf(p);task[t]=(task[t]||0)+1});
+  let minutes=0;pairs.forEach(p=>{minutes+=duration(p)*(p.status===2?1:p.status===1?.5:0)});
+  const good=S.filter(x=>x.grade>0);let best=0,run=0,prev=null;
+  good.forEach(x=>{const n=kNum(x.k);run=(prev!==null&&n===prev+1)?run+1:1;best=Math.max(best,run);prev=n});
+  const byK={};S.forEach(x=>byK[kNum(x.k)]=x);
+  const anyDay=f=>S.some(f)||false;
+  const runOf=pred=>{let b=0,r=0,pv=null;S.forEach(x=>{const n=kNum(x.k);if(pred(x)){r=(pv!==null&&n===pv+1&&pred(byK[pv]))?r+1:1;b=Math.max(b,r)}else r=0;pv=n});return b};
+  let rise=0,rr=0;S.forEach((x,i)=>{const pr=S[i-1];rr=(pr&&kNum(x.k)===kNum(pr.k)+1&&x.grade>pr.grade)?rr+1:1;rise=Math.max(rise,rr)});
+  const at=n=>byK[n];
+  const coaster=S.some(x=>{const n=kNum(x.k),g=[0,1,2,3].map(i=>at(n+i));if(g.some(v=>!v))return false;
+    const hi=v=>v.grade>=10,lo=v=>v.grade<=4;return (hi(g[0])&&lo(g[1])&&hi(g[2])&&lo(g[3]))||(lo(g[0])&&hi(g[1])&&lo(g[2])&&hi(g[3]))});
+  const metro=S.some(x=>{const n=kNum(x.k);return x.grade>0&&at(n+1)&&at(n+2)&&at(n+1).grade===x.grade&&at(n+2).grade===x.grade});
+  const months={};S.filter(x=>x.grade>0).forEach(x=>{const m=x.k.slice(0,7);months[m]=(months[m]||0)+1});
+  const fullMonth=Object.keys(months).some(m=>{const [y,mo]=m.split("-").map(Number);return months[m]>=new Date(y,mo,0).getDate()});
+  const perfWeek=S.some(x=>{if(kDow(x.k)!==1)return false;const n=kNum(x.k);for(let i=0;i<7;i++){const v=at(n+i);if(!v||v.grade<10)return false}return true});
+  const pts=S.reduce((a,x)=>a+x.grade,0);
+  const stars=pairs.reduce((a,p)=>a+(p.status>=1?(p.q||0):0),0);
+  const ms=new Set();pairs.forEach(p=>{ms.add(p.m);(p.sub||[]).forEach(v=>ms.add(v))});
+  const combo=ts=>S.some(x=>{const d=new Set(x.day.pairs.filter(p=>p.status===2).map(taskOf));return ts.every(t=>d.has(t))});
+  const task5={};D.filter(p=>p.q===5).forEach(p=>{const t=taskOf(p);task5[t]=(task5[t]||0)+1});
+  const monthsHit=new Set(S.filter(x=>x.grade>=10).map(x=>x.k.slice(5,7))).size;
+  const gradesSeen=new Set(S.map(x=>x.grade).filter(g=>g>0)).size;
+  const rerolls=days.reduce((a,x)=>a+(x.day.rerolls||0),0);
+  const doneIn=(x,t)=>x.day.pairs.some(p=>p.status===2&&taskOf(p)===t);
+  const dayTask=(suf,t)=>S.some(x=>x.k.endsWith(suf)&&doneIn(x,t));
+  const yday=k=>kNum(k)-kNum(k.slice(0,4)+"-01-01")+1;
+  let week12=0;S.forEach(x=>{const n=kNum(x.k),st=new Set();for(let i=0;i<7;i++){const v=byK[n+i];if(v)v.day.pairs.filter(p=>p.status===2).forEach(p=>{const t=taskOf(p);if(t<=12)st.add(t)})}week12=Math.max(week12,st.size)});
+  const monthGroups=()=>{const g={};S.forEach(x=>{(g[x.k.slice(0,7)]=g[x.k.slice(0,7)]||[]).push(x)});return Object.entries(g).filter(([m,a])=>{const [y,mo]=m.split("-").map(Number);return a.length>=new Date(y,mo,0).getDate()}).map(e=>e[1])};
+  const monthAvg=v=>monthGroups().some(a=>a.reduce((t,x)=>t+x.grade,0)/a.length>=v);
+  const monthMin=v=>monthGroups().some(a=>a.every(x=>x.grade>=v));
+  const hs=new Set();pairs.forEach(p=>{if(p.ts&&p.status!==null)hs.add(new Date(p.ts).getHours())});
+  let ladder=false;S.forEach(x=>{const n=kNum(x.k);const g=[0,1,2,3].map(i=>byK[n+i]);if(g.every(v=>v)&&g[1].grade===g[0].grade+1&&g[2].grade===g[1].grade+1&&g[3].grade===g[2].grade+1)ladder=true});
+  return {monthAvg,monthMin,hoursSeen:hs.size,ladder,task5,monthsHit,gradesSeen,rerolls,doneIn,dayTask,yday,week12,days,S,pairs,D,task,minutes,streak:best,byK,anyDay,run:runOf,rise,coaster,metro,fullMonth,perfWeek,pts,stars,modSet:ms.size,combo,
+    cnt:f=>pairs.filter(f).length};
+}
+
+const T_ACH=[
+  ["Икс найден","🧮"],["Киноман","🍿"],["Домашка сдана","📚"],["Солов'їна","🇺🇦"],
+  ["Пифагор одобряет","📐"],["Літописець","📜"],["London is the capital","🇬🇧"],["Пончик испечён","🍩"],
+  ["Змееуст","🐍"],["Не диванный воин","💪"],["Генератор идей","💡"],["Рука набита","🎨"]
+];
+
+const T_ACH2=[
+  ["Человек-калькулятор","🧠"],["Кинокритик","🎞️"],["Золотая медаль","🥇"],["Майстер слова","✒️"],
+  ["Бесконечность не предел","♾️"],["Хранитель истории","🏛️"],["Fluent","🗽"],["3D-волшебник","🧊"],
+  ["import antigravity","🚀"],["Стальные мышцы","🦾"],["Эврика!","🧪"],["Мастерская","🖼️"]
+];
+
+const ACH=[
+  // --- первые шаги ---
+  {id:"roll",i:"🎲",n:"Жребий брошен",d:"Брось кубики в первый раз",t:"b",f:c=>[c.days.length,1]},
+  {id:"first",i:"🩸",n:"Первая кровь",d:"Выполни первое дело",t:"b",f:c=>[c.D.length,1]},
+  {id:"day1",i:"📝",n:"Боевое крещение",d:"Получи первую оценку за день",t:"b",f:c=>[c.S.length,1]},
+  // --- оценки ---
+  {id:"g12",i:"💎",n:"Двенадцать из двенадцати",d:"Идеальный день: оценка 12",t:"g",f:c=>yes(c.anyDay(x=>x.grade===12))},
+  {id:"g10x5",i:"🎓",n:"Отличник",d:"5 дней с оценкой 10 и выше",t:"s",f:c=>[c.S.filter(x=>x.grade>=10).length,5]},
+  {id:"g12x5",i:"👑",n:"Перфекционист",d:"5 идеальных дней",t:"l",f:c=>[c.S.filter(x=>x.grade===12).length,5]},
+  {id:"all5",i:"✋",n:"Полный комплект",d:"Сделай все 5 дел за день",t:"s",f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===2)))},
+  {id:"jewel",i:"💍",n:"Ювелир",d:"Все 5 дел за день — на ★5",t:"g",f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===2&&p.q===5)))},
+  {id:"phoenix",i:"🐦‍🔥",n:"Феникс",d:"После дня с оценкой ≤3 на следующий день получи 10+",t:"g",
+    f:c=>yes(c.S.some(x=>x.grade<=3&&c.byK[kNum(x.k)+1]&&c.byK[kNum(x.k)+1].grade>=10))},
+  {id:"stable",i:"🧘",n:"Стабильность — признак мастерства",d:"Средняя оценка за последние 7 дней — 10+",t:"g",
+    f:c=>{const l=c.S.slice(-7);return yes(l.length===7&&l.reduce((a,x)=>a+x.grade,0)/7>=10)}},
+  {id:"trial",i:"⚔️",n:"Испытание",d:"Все 5 дел длиннее обычного — и оценка 10+",t:"l",
+    f:c=>yes(c.anyDay(x=>x.grade>=10&&x.day.pairs.every(p=>duration(p)>db.settings.base)))},
+  {id:"zero",i:"🫠",n:"Бывает и такое",d:"Честно отметь все 5 дел как «Не сделал»",t:"b",s:1,
+    f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===0)))},
+  // --- серии ---
+  {id:"s3",i:"🔥",n:"Разогрев",d:"3 дня подряд с оценкой",t:"b",f:c=>[c.streak,3]},
+  {id:"s7",i:"📅",n:"Неделя силы",d:"7 дней подряд",t:"s",f:c=>[c.streak,7]},
+  {id:"s14",i:"🗓️",n:"Две недели без пропусков",d:"14 дней подряд",t:"s",f:c=>[c.streak,14]},
+  {id:"s30",i:"🛡️",n:"Железная воля",d:"30 дней подряд",t:"g",f:c=>[c.streak,30]},
+  {id:"s100",i:"🗿",n:"Легенда",d:"100 дней подряд",t:"l",f:c=>[c.streak,100]},
+  {id:"back",i:"🔙",n:"Я вернулся",d:"Вернись после перерыва в неделю и больше",t:"b",
+    f:c=>yes(c.S.some((x,i)=>i>0&&kNum(x.k)-kNum(c.S[i-1].k)>=8))},
+  {id:"weekend",i:"🏖️",n:"Без выходных",d:"Оценка 7+ и в субботу, и в воскресенье",t:"s",
+    f:c=>yes(c.S.some(x=>kDow(x.k)===6&&x.grade>=7&&c.byK[kNum(x.k)+1]&&c.byK[kNum(x.k)+1].grade>=7))},
+  // --- объём ---
+  {id:"d10",i:"🔟",n:"Десяточка",d:"Выполни 10 дел",t:"b",f:c=>[c.D.length,10]},
+  {id:"d50",i:"🥈",n:"Полсотни",d:"Выполни 50 дел",t:"s",f:c=>[c.D.length,50]},
+  {id:"d100",i:"💯",n:"Сотня",d:"Выполни 100 дел",t:"g",f:c=>[c.D.length,100]},
+  {id:"d250",i:"🤖",n:"Машина",d:"Выполни 250 дел",t:"l",f:c=>[c.D.length,250]},
+  {id:"days30",i:"🌙",n:"Месяц в игре",d:"30 дней с оценкой",t:"s",f:c=>[c.S.length,30]},
+  {id:"h10",i:"⏱️",n:"10 часов в деле",d:"Наработай 10 часов",t:"b",f:c=>[Math.floor(c.minutes/60),10]},
+  {id:"h100",i:"⌛",n:"Путь мастера",d:"Наработай 100 часов",t:"g",f:c=>[Math.floor(c.minutes/60),100]},
+  // --- дела ---
+  {id:"all12",i:"🌈",n:"Универсал",d:"Выполни каждое из 12 дел хотя бы раз",t:"g",
+    f:c=>[[1,2,3,4,5,6,7,8,9,10,11,12].filter(t=>c.task[t]).length,12]},
+  ...T_ACH.map(([n,i],j)=>({id:"t"+(j+1),i,n,d:null,task:j+1,t:"s",f:c=>[c.task[j+1]||0,10]})),
+  {id:"choice",i:"🗳️",n:"Свобода выбора",d:"Выполни «На выбор» 5 раз",t:"b",f:c=>[c.cnt(p=>p.t===13&&p.status===2),5]},
+  {id:"multi",i:"🐙",n:"Многостаночник",d:"Сделай 5 разных дел за один день",t:"s",
+    f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===2)&&new Set(x.day.pairs.map(taskOf)).size===5))},
+  {id:"deja",i:"🔁",n:"Дежавю",d:"Одно дело выпало дважды за день — сделай оба раза",t:"s",
+    f:c=>yes(c.anyDay(x=>{const m={};x.day.pairs.filter(p=>p.status===2).forEach(p=>m[taskOf(p)]=(m[taskOf(p)]||0)+1);return Object.values(m).some(v=>v>=2)}))},
+  {id:"obsess",i:"🌀",n:"Одержимость",d:"Одно и то же дело выпало 3 раза за день",t:"g",s:1,
+    f:c=>yes(c.days.some(x=>{const m={};x.day.pairs.forEach(p=>m[p.t]=(m[p.t]||0)+1);return Object.values(m).some(v=>v>=3)}))},
+  // --- модификаторы ---
+  {id:"erik",i:"📞",n:"Лучший друг",d:"Позвони Эрику 5 раз (и сделай дело)",t:"s",f:c=>[c.cnt(p=>has(p,11)&&p.status===2),5]},
+  {id:"tea",i:"🍵",n:"Чайный церемониймейстер",d:"Сделай чай 10 раз",t:"s",f:c=>[c.cnt(p=>has(p,12)&&p.status===2),10]},
+  {id:"tea2",i:"🫖",n:"Файв-о-клок",d:"Двойной чай: с чаем и едой",t:"g",s:1,f:c=>yes(c.cnt(p=>isDbl(p,12)&&p.status===2))},
+  {id:"silence",i:"🤫",n:"Тишина",d:"Сделай дело без видео и без музыки",t:"g",s:1,f:c=>yes(c.cnt(p=>isDbl(p,10)&&p.status===2))},
+  {id:"food",i:"🍕",n:"Гурман",d:"Модификатор «Поесть» 10 раз",t:"b",f:c=>[c.cnt(p=>has(p,13)&&p.status!==null),10]},
+  {id:"x15",i:"🏋️",n:"Через не хочу",d:"Дело с ×1,5 — на ★5",t:"s",f:c=>yes(c.cnt(p=>has(p,9)&&p.status===2&&p.q===5))},
+  {id:"marathon",i:"🏃",n:"Марафонец",d:"Сделай дело длиной 2 часа и больше",t:"g",f:c=>yes(c.cnt(p=>p.status===2&&duration(p)>=120))},
+  {id:"dbl2",i:"✌️",n:"Двойная удача",d:"Два двойных модификатора за день",t:"s",f:c=>yes(c.days.some(x=>x.day.pairs.filter(p=>p.m===7).length>=2))},
+  {id:"blank",i:"📄",n:"Чистый лист",d:"Три модификатора «Ничего» за день",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.filter(p=>p.m===1).length>=3))},
+  // --- числа ---
+  {id:"snake",i:"👀",n:"Змеиные глаза",d:"Выпало 1 + 1",t:"s",s:1,f:c=>yes(c.cnt(p=>p.t===1&&p.m===1))},
+  {id:"seven",i:"🍀",n:"Счастливая семёрка",d:"Выпало 7 + 7",t:"s",s:1,f:c=>yes(c.cnt(p=>p.t===7&&p.m===7))},
+  {id:"d13",i:"😈",n:"Чёртова дюжина",d:"Выпало 13 + 13",t:"g",s:1,f:c=>yes(c.cnt(p=>p.t===13&&p.m===13))},
+  // --- характер ---
+  {id:"fate",i:"🙏",n:"Принимаю судьбу",d:"10 дней без единого переброса",t:"s",f:c=>[c.S.filter(x=>!x.day.rerolls).length,10]},
+  {id:"picky",i:"🤨",n:"Капризный",d:"5 перебросов за один день",t:"b",s:1,f:c=>yes(c.days.some(x=>(x.day.rerolls||0)>=5))},
+  {id:"owl",i:"🦉",n:"Сова",d:"Отметь дело между 00:00 и 05:00",t:"b",f:c=>yes(c.cnt(p=>p.ts&&new Date(p.ts).getHours()<5))},
+  {id:"lark",i:"🐓",n:"Жаворонок",d:"Сделай все 5 дел до 15:00",t:"g",
+    f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===2&&p.ts&&new Date(p.ts).getHours()>=5&&new Date(p.ts).getHours()<15)))},
+  {id:"honest",i:"⚖️",n:"Честный игрок",d:"Поставь ★1 сделанному делу — бывает",t:"b",s:1,f:c=>yes(c.cnt(p=>p.status>=1&&p.q===1))},
+  {id:"half",i:"🌗",n:"Золотая середина",d:"Получи оценку ровно 6",t:"b",s:1,f:c=>yes(c.anyDay(x=>x.grade===6))},
+  // ====== ВТОРАЯ ВОЛНА ======
+  // --- оценки и календарь ---
+  {id:"crown3",i:"🔱",n:"Тройная корона",d:"3 идеальных дня подряд",t:"l",f:c=>[c.run(x=>x.grade===12),3]},
+  {id:"hot7",i:"☄️",n:"В ударе",d:"7 дней подряд с оценкой 10+",t:"g",f:c=>[c.run(x=>x.grade>=10),7]},
+  {id:"rel14",i:"🧱",n:"Надёжный как скала",d:"14 дней подряд не ниже 7",t:"g",f:c=>[c.run(x=>x.grade>=7),14]},
+  {id:"rise",i:"📈",n:"Восхождение",d:"5 дней подряд оценка только растёт",t:"g",f:c=>[c.rise,5]},
+  {id:"coaster",i:"🎢",n:"Американские горки",d:"4 дня подряд: 10+, ≤4, 10+, ≤4",t:"s",s:1,f:c=>yes(c.coaster)},
+  {id:"metro",i:"🎼",n:"Метроном",d:"3 дня подряд одна и та же оценка",t:"s",s:1,f:c=>yes(c.metro)},
+  {id:"days100",i:"🌳",n:"Сотня дней",d:"100 дней с оценкой",t:"g",f:c=>[c.S.length,100]},
+  {id:"days365",i:"🌍",n:"Ветеран",d:"365 дней с оценкой",t:"l",f:c=>[c.S.length,365]},
+  {id:"pig",i:"🐷",n:"Копилка",d:"Набери 100 баллов в сумме оценок",t:"b",f:c=>[c.pts,100]},
+  {id:"safe",i:"🏦",n:"Сейф",d:"Набери 1000 баллов в сумме оценок",t:"l",f:c=>[c.pts,1000]},
+  {id:"monday",i:"😤",n:"Понедельник — день тяжёлый",d:"Получи 12 в понедельник",t:"s",f:c=>yes(c.anyDay(x=>kDow(x.k)===1&&x.grade===12))},
+  {id:"fri13",i:"🖤",n:"Пятница, 13-е",d:"Отыграй день в пятницу 13-е",t:"s",s:1,f:c=>yes(c.anyDay(x=>kDow(x.k)===5&&x.k.endsWith("-13")))},
+  {id:"ny",i:"🎄",n:"С Новым годом!",d:"Отыграй день 1 января",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-01-01")))},
+  {id:"nye",i:"🎆",n:"Под бой курантов",d:"Оценка 7+ 31 декабря",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-12-31")&&x.grade>=7))},
+  {id:"month",i:"🗓️",n:"Ни дня без строчки",d:"Оценка за каждый день календарного месяца",t:"g",f:c=>yes(c.fullMonth)},
+  {id:"pweek",i:"🌟",n:"Идеальная неделя",d:"С понедельника по воскресенье — всё 10+",t:"l",f:c=>yes(c.perfWeek)},
+  // --- звёзды и честность ---
+  {id:"st100",i:"⭐",n:"Звездопад",d:"Собери 100 звёзд качества",t:"s",f:c=>[c.stars,100]},
+  {id:"st1000",i:"🌌",n:"Галактика",d:"Собери 1000 звёзд",t:"l",f:c=>[c.stars,1000]},
+  {id:"five50",i:"🏨",n:"Пятизвёздочный отель",d:"50 дел на ★5",t:"g",f:c=>[c.cnt(p=>p.status===2&&p.q===5),50]},
+  {id:"part10",i:"🌓",n:"Лучше, чем ничего",d:"10 раз отметь «Частично»",t:"b",f:c=>[c.cnt(p=>p.status===1),10]},
+  {id:"allhalf",i:"🥛",n:"Стакан наполовину полон",d:"Все 5 дел за день — «Частично»",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===1)))},
+  // --- мастерство в делах (50 раз) ---
+  ...T_ACH2.map(([n,i],j)=>({id:"m"+(j+1),i,n,d:null,task:j+1,need:50,t:"g",f:c=>[c.task[j+1]||0,50]})),
+  // --- комбо за один день ---
+  {id:"tech",i:"🧑‍🔬",n:"Технарь",d:"За день сделай Уравнения, Математику и Пайтон",t:"s",f:c=>yes(c.combo([1,5,9]))},
+  {id:"hum",i:"📖",n:"Гуманитарий",d:"За день сделай Украинский, Историю и Английский",t:"s",f:c=>yes(c.combo([4,6,7]))},
+  {id:"creat",i:"🦄",n:"Творец",d:"За день сделай Блендер, Рисование и Записи идей",t:"s",f:c=>yes(c.combo([8,11,12]))},
+  {id:"healthy",i:"🍎",n:"В здоровом теле…",d:"За день сделай Спорт и Уроки",t:"b",f:c=>yes(c.combo([10,3]))},
+  {id:"director",i:"🎥",n:"Режиссёрская версия",d:"Кино выпало с «+1 час» — досмотри",t:"s",s:1,f:c=>yes(c.cnt(p=>taskOf(p)===2&&has(p,3)&&p.status===2))},
+  {id:"sweat",i:"💦",n:"Пот градом",d:"Спорт с «+1 час» или «×1,5» — сделан",t:"s",f:c=>yes(c.cnt(p=>taskOf(p)===10&&(has(p,3)||has(p,9))&&p.status===2))},
+  {id:"coach",i:"📣",n:"Тренер на связи",d:"Спорт + «Позвонить Эрику»",t:"s",s:1,f:c=>yes(c.cnt(p=>taskOf(p)===10&&has(p,11)&&p.status===2))},
+  {id:"java",i:"☕",n:"Java? Нет, чай",d:"Пайтон + «Сделать чай»",t:"s",s:1,f:c=>yes(c.cnt(p=>taskOf(p)===9&&has(p,12)&&p.status===2))},
+  {id:"donut",i:"🍩",n:"Пончик съеден",d:"Блендер + «Поесть»",t:"s",s:1,f:c=>yes(c.cnt(p=>taskOf(p)===8&&has(p,13)&&p.status===2))},
+  // --- модификаторы ---
+  {id:"allmods",i:"🃏",n:"Полная колода",d:"Пусть выпадет каждый из 13 модификаторов",t:"s",f:c=>[c.modSet,13]},
+  {id:"rest10",i:"😴",n:"Мастер отдыха",d:"10 раз «Перерыв на 30 мин»",t:"b",f:c=>[c.cnt(p=>has(p,4)&&p.status!==null),10]},
+  {id:"free",i:"🎁",n:"Халява",d:"Двойной модификатор: −15 и −30 сразу",t:"s",s:1,f:c=>yes(c.cnt(p=>p.m===7&&p.sub.includes(5)&&p.sub.includes(6)))},
+  {id:"hardcore",i:"🌋",n:"Хардкор",d:"Двойной: «+1 час» и «×1,5» — и сделано",t:"g",f:c=>yes(c.cnt(p=>p.m===7&&p.sub.includes(3)&&p.sub.includes(9)&&p.status===2))},
+  {id:"workah",i:"💼",n:"Трудоголик",d:"План на 7+ часов — и оценка 10+",t:"g",f:c=>yes(c.anyDay(x=>x.grade>=10&&x.day.pairs.reduce((a,p)=>a+duration(p),0)>=420))},
+  {id:"erik20",i:"🤝",n:"Неразлучные",d:"Позвони Эрику 20 раз",t:"g",f:c=>[c.cnt(p=>has(p,11)&&p.status===2),20]},
+  {id:"tea30",i:"🏭",n:"Чайный магнат",d:"Сделай чай 30 раз",t:"g",f:c=>[c.cnt(p=>has(p,12)&&p.status===2),30]},
+  // --- характер ---
+  {id:"sparta",i:"🛡️",n:"Спартанец",d:"30 дней без перебросов",t:"g",f:c=>[c.S.filter(x=>!x.day.rerolls).length,30]},
+  {id:"nonet",i:"🎪",n:"Без страховки",d:"Идеальный день без единого переброса",t:"g",f:c=>yes(c.anyDay(x=>x.grade===12&&!x.day.rerolls))},
+  {id:"early",i:"🌅",n:"Ранняя пташка",d:"Сделай дело до 8 утра",t:"s",f:c=>yes(c.cnt(p=>p.status===2&&p.ts&&(h=>h>=5&&h<8)(new Date(p.ts).getHours())))},
+  {id:"night10",i:"🌃",n:"Дитя ночи",d:"Отметь 10 дел между 00:00 и 05:00",t:"s",f:c=>[c.cnt(p=>p.ts&&new Date(p.ts).getHours()<5),10]},
+  {id:"sprint",i:"⚡",n:"Спринтер",d:"Все 5 дел сделаны в пределах 3 часов",t:"g",
+    f:c=>yes(c.anyDay(x=>x.day.pairs.every(p=>p.status===2&&p.ts)&&(a=>Math.max(...a)-Math.min(...a)<=3*3600e3)(x.day.pairs.map(p=>p.ts))))},
+  // --- числа ---
+  {id:"mirror",i:"🪞",n:"Зеркало",d:"5 раз выпадали одинаковые числа (3 + 3 и т. п.)",t:"s",f:c=>[c.cnt(p=>p.t===p.m),5]},
+  {id:"straight",i:"🎰",n:"Стрит",d:"Пять дел дня — пять чисел подряд",t:"l",s:1,
+    f:c=>yes(c.days.some(x=>{const a=[...new Set(x.day.pairs.map(p=>p.t))].sort((u,v)=>u-v);return a.length===5&&a[4]-a[0]===4}))},
+  {id:"quad",i:"🂡",n:"Каре",d:"Одно дело выпало 4 раза за день",t:"l",s:1,
+    f:c=>yes(c.days.some(x=>{const m={};x.day.pairs.forEach(p=>m[p.t]=(m[p.t]||0)+1);return Object.values(m).some(v=>v>=4)}))},
+  // --- мета ---
+  // ====== ТРЕТЬЯ ВОЛНА: 100 обычных ======
+  ...[["Корни найдены","🌱","Повелитель иксов","✖️"],["Синефил","🎟️","Оскар за просмотр","🏅"],["Прилежный ученик","✏️","Профессор","👨‍🏫"],
+      ["Красномовець","🗣️","Кобзар","📕"],["Теорема доказана","📏","Филдсовская премия","🏵️"],["Археолог","⛏️","Нестор-летописец","🪶"],
+      ["Small talk","💬","Native speaker","🎩"],["Полигон за полигоном","🔺","Своя студия анимации","🎞️"],["Hello, World!","👋","Senior Pythonista","🐉"],
+      ["Второе дыхание","🫁","Олимпиец","🥇"],["Блокнот исписан","📓","Фабрика идей","⚙️"],["Скетчбук","✍️","Да Винчи","🖌️"]]
+    .flatMap(([n1,i1,n2,i2],j)=>[
+      {id:"q25_"+(j+1),i:i1,n:n1,d:null,task:j+1,need:25,t:"s",f:c=>[c.task[j+1]||0,25]},
+      {id:"q100_"+(j+1),i:i2,n:n2,d:null,task:j+1,need:100,t:"l",f:c=>[c.task[j+1]||0,100]}]),
+  ...[["Идеальное решение","✅"],["Пять звёзд кино","🌠"],["Красный диплом","🎓"],["Без жодної помилки","🖋️"],["Чистая математика","🔢"],
+      ["Знаток эпох","⏳"],["Perfect English","🏆"],["Идеальный рендер","💡"],["Без единого бага","🐞"],["Личный рекорд","⏲️"],
+      ["Гениальная идея","🔮"],["Шедевр","🌻"]]
+    .map(([n,i],j)=>({id:"q5_"+(j+1),i,n,d:null,task:j+1,need:10,star:1,t:"g",f:c=>[c.task5[j+1]||0,10]})),
+  ...[[1,"Обычный день","☁️",15],[2,"Овертайм","⏰",15],[3,"Час силы","🕐",15],[4,"Профессиональный отдыхающий","🛋️",30],
+      [5,"Чуть-чуть","🤏",15],[6,"Экспресс","🚄",15],[7,"Дубль","🎯",15],[8,"Четверть сверху","➕",15],[9,"Полуторка","🚚",15],
+      [10,"Цифровой детокс","📵",15],[11,"Эрик, это снова я","☎️",50],[12,"Чайная плантация","🌿",100],[13,"Шеф-повар","👨‍🍳",30]]
+    .map(([m,n,i,k])=>({id:"mod"+m,i,n,d:`Сделай ${k} дел с модификатором «${MODS[m-1].n}»`,t:k>=50?"l":k>=30?"g":"s",
+      f:c=>[c.cnt(p=>(m===7?p.m===7:has(p,m))&&p.status===2),k]})),
+  ...[[1,"Понедельник побеждён","🥊"],[2,"Вторая передача","🔧"],[3,"Экватор недели","🌐"],[4,"Рыбный четверг","🐟"],
+      [5,"Пятница — не повод","🎉"],[6,"Субботник","🧹"],[0,"Воскресный герой","☀️"]]
+    .map(([w,n,i])=>({id:"dow"+w,i,n,d:"Оценка 10+ в "+["воскресенье","понедельник","вторник","среду","четверг","пятницу","субботу"][w],t:"b",
+      f:c=>yes(c.anyDay(x=>kDow(x.k)===w&&x.grade>=10))})),
+  ...[["Морозный старт","❄️"],["Лютий не страшний","🌨️"],["Весеннее пробуждение","🌷"],["Апрельская капель","💧"],["Майский жук","🪲"],
+      ["Летний разгон","🌞"],["Жара не помеха","🍉"],["Последний месяц лета","🌾"],["Снова в школу","🍂"],["Золотая осень","🍁"],
+      ["Ноябрьский туман","🌫️"],["Под Новый год","⛄"]]
+    .map(([n,i],j)=>({id:"mon"+(j+1),i,n,d:"Оценка 10+ в "+["январе","феврале","марте","апреле","мае","июне","июле","августе","сентябре","октябре","ноябре","декабре"][j],t:"b",
+      f:c=>yes(c.anyDay(x=>Number(x.k.slice(5,7))===j+1&&x.grade>=10))})),
+  {id:"year",i:"🎡",n:"Круглый год",d:"Оценка 10+ в каждом из 12 месяцев",t:"l",f:c=>[c.monthsHit,12]},
+  {id:"d500",i:"🎖️",n:"Пятисотый",d:"Выполни 500 дел",t:"g",f:c=>[c.D.length,500]},
+  {id:"d1000",i:"🏔️",n:"Тысячник",d:"Выполни 1000 дел",t:"l",f:c=>[c.D.length,1000]},
+  {id:"days50",i:"🪴",n:"Полсотни дней",d:"50 дней с оценкой",t:"s",f:c=>[c.S.length,50]},
+  {id:"days200",i:"🌲",n:"Двести дней",d:"200 дней с оценкой",t:"g",f:c=>[c.S.length,200]},
+  {id:"h250",i:"🕰️",n:"Четверть тысячи часов",d:"Наработай 250 часов",t:"g",f:c=>[Math.floor(c.minutes/60),250]},
+  {id:"h500",i:"🧭",n:"Полтысячи часов",d:"Наработай 500 часов",t:"l",f:c=>[Math.floor(c.minutes/60),500]},
+  {id:"s50",i:"🎇",n:"Полтинник",d:"50 дней подряд",t:"g",f:c=>[c.streak,50]},
+  {id:"s200",i:"🚂",n:"Неостановимый",d:"200 дней подряд",t:"l",f:c=>[c.streak,200]},
+  {id:"s365",i:"🪐",n:"Год без пропусков",d:"365 дней подряд",t:"l",f:c=>[c.streak,365]},
+  {id:"pts2500",i:"💰",n:"Банкир",d:"2500 баллов в сумме оценок",t:"g",f:c=>[c.pts,2500]},
+  {id:"pts5000",i:"🤑",n:"Олигарх",d:"5000 баллов в сумме оценок",t:"l",f:c=>[c.pts,5000]},
+  {id:"st2500",i:"✨",n:"Созвездие",d:"Собери 2500 звёзд",t:"g",f:c=>[c.stars,2500]},
+  {id:"st5000",i:"💥",n:"Сверхновая",d:"Собери 5000 звёзд",t:"l",f:c=>[c.stars,5000]},
+  {id:"g12x10",i:"💠",n:"Десять идеалов",d:"10 идеальных дней",t:"g",f:c=>[c.S.filter(x=>x.grade===12).length,10]},
+  {id:"g12x25",i:"🛸",n:"Идеальная машина",d:"25 идеальных дней",t:"l",f:c=>[c.S.filter(x=>x.grade===12).length,25]},
+  {id:"g12x50",i:"🔆",n:"Бог рандома",d:"50 идеальных дней",t:"l",f:c=>[c.S.filter(x=>x.grade===12).length,50]},
+  {id:"g10x25",i:"📗",n:"Отличник со стажем",d:"25 дней с оценкой 10+",t:"s",f:c=>[c.S.filter(x=>x.grade>=10).length,25]},
+  {id:"g10x50",i:"📘",n:"Почётная грамота",d:"50 дней с оценкой 10+",t:"g",f:c=>[c.S.filter(x=>x.grade>=10).length,50]},
+  {id:"g10x100",i:"📙",n:"Доска почёта",d:"100 дней с оценкой 10+",t:"l",f:c=>[c.S.filter(x=>x.grade>=10).length,100]},
+  ...[["Без субтитров","🎬",[2,7]],["NumPy","🧮",[9,5]],["Скрипт для Блендера","🧩",[8,9]],["Исторический фильм","🏰",[6,2]],
+      ["Алгебраист","📐",[1,5]],["Концепт-артист","🖍️",[12,8]],["Стартапер","💸",[11,9]],["Козацька слава","⚔️",[4,6]],
+      ["Stack Overflow","🌐",[7,9]],["Раскадровка","🗒️",[2,12]],["Заслуженный отдых","🛀",[10,2]]]
+    .map(([n,i,ts],j)=>({id:"cmb"+(j+1),i,n,d:null,combo:ts,t:"b",f:c=>yes(c.combo(ts))})),
+  {id:"encyc",i:"📚",n:"Энциклопедист",d:"Все 12 дел за любые 7 дней подряд",t:"g",f:c=>[c.week12,12]},
+
+  // ====== 50 секретных ======
+  {id:"scale",i:"📊",n:"Вся шкала",d:"Получи каждую оценку от 1 до 12",t:"l",s:1,f:c=>[c.gradesSeen,12]},
+  {id:"g1",i:"1️⃣",n:"Единичка",d:"Получи оценку ровно 1",t:"b",s:1,f:c=>yes(c.anyDay(x=>x.grade===1))},
+  {id:"p50",i:"☯️",n:"Ровно половина",d:"Ровно 50% за день",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.pct===50))},
+  {id:"rainbow",i:"🎨",n:"Радуга",d:"За день поставь ★1, ★2, ★3, ★4 и ★5",t:"g",s:1,
+    f:c=>yes(c.anyDay(x=>new Set(x.day.pairs.filter(p=>p.status>=1).map(p=>p.q)).size===5))},
+  {id:"coinc",i:"🔮",n:"Совпадение",d:"Оценка равна числу месяца",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.grade>0&&x.grade===Number(x.k.slice(8))))},
+  {id:"dozen",i:"🕛",n:"Дюжина дюжин",d:"Оценка 12 двенадцатого числа",t:"g",s:1,f:c=>yes(c.anyDay(x=>x.grade===12&&x.k.endsWith("-12")))},
+  {id:"leap",i:"🐸",n:"Високосный",d:"Отыграй 29 февраля",t:"l",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-02-29")))},
+  {id:"xmas",i:"🎅",n:"Рождество",d:"Отыграй 25 декабря",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-12-25")))},
+  {id:"indep",i:"🫡",n:"День Незалежності",d:"Оценка 7+ 24 августа",t:"g",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-08-24")&&x.grade>=7))},
+  {id:"hallo",i:"🎃",n:"Хэллоуин",d:"Отыграй 31 октября",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-10-31")))},
+  {id:"valen",i:"💌",n:"Валентинка",d:"Отыграй 14 февраля",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-02-14")))},
+  {id:"apr1",i:"🤡",n:"Это не шутка",d:"Отыграй 1 апреля",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-04-01")))},
+  {id:"pi",i:"🥧",n:"День числа π",d:"Сделай Математику 14 марта",t:"g",s:1,f:c=>yes(c.dayTask("-03-14",5))},
+  {id:"progday",i:"💻",n:"День программиста",d:"Сделай Пайтон в 256-й день года",t:"g",s:1,f:c=>yes(c.S.some(x=>c.yday(x.k)===256&&c.doneIn(x,9)))},
+  {id:"sep1",i:"🔔",n:"Первое сентября",d:"Сделай Уроки 1 сентября",t:"s",s:1,f:c=>yes(c.dayTask("-09-01",3))},
+  ...[["Кино без кино","🙈",2,10],["Попкорн","🍿",2,13],["Антракт","🎭",2,4],["Протеиновый коктейль","🥤",10,13],
+      ["Акварель на чае","🖌️",12,12],["Tea time","💂",7,12],["Speaking practice","🎙️",7,11],["Пересказ","📯",6,11],
+      ["Балачки","🗨️",4,11],["Полтора землекопа","🪏",5,9],["pass","⏭️",9,1],["Рендер затянулся","🐢",8,8],
+      ["Пока рендерится","☕",8,4],["Озарение на перерыве","💭",11,4],["Полная концентрация","🎧",3,10],
+      ["Сократить дробь","➗",1,5],["Рассказать Эрику идею","📲",11,11]]
+    .map(([n,i,T,M],j)=>({id:"tm"+(j+1),i,n,d:`${DEFAULT_TASKS[T-1]} + «${MODS[M-1].n}» — сделано`,t:"s",s:1,
+      f:c=>yes(c.cnt(p=>taskOf(p)===T&&has(p,M)&&p.status===2))})),
+  {id:"sys",i:"🔗",n:"Система уравнений",d:"Уравнения + «Двойной модификатор»",t:"s",s:1,f:c=>yes(c.cnt(p=>taskOf(p)===1&&p.m===7&&p.status===2))},
+  {id:"recur",i:"🪆",n:"Рекурсия",d:"Пайтон + «Двойной модификатор»",t:"s",s:1,f:c=>yes(c.cnt(p=>taskOf(p)===9&&p.m===7&&p.status===2))},
+  {id:"ultra",i:"🦵",n:"Ультрамарафон",d:"Сделай дело длиной 3 часа и больше",t:"l",s:1,f:c=>yes(c.cnt(p=>p.status===2&&duration(p)>=180))},
+  {id:"midn",i:"🌑",n:"Ровно в полночь",d:"Отметь дело с 00:00 до 00:04",t:"s",s:1,f:c=>yes(c.cnt(p=>p.ts&&(d=>d.getHours()===0&&d.getMinutes()<5)(new Date(p.ts))))},
+  {id:"t1313",i:"🔢",n:"13:13",d:"Отметь дело ровно в 13:13",t:"s",s:1,f:c=>yes(c.cnt(p=>p.ts&&(d=>d.getHours()===13&&d.getMinutes()===13)(new Date(p.ts))))},
+  {id:"light",i:"🌩️",n:"Молния",d:"Отметь все 5 дел за 10 минут",t:"b",s:1,
+    f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.status!==null&&p.ts)&&(a=>Math.max(...a)-Math.min(...a)<=600e3)(x.day.pairs.map(p=>p.ts))))},
+  {id:"rr13",i:"🎳",n:"Чёртова дюжина перебросов",d:"13 перебросов за всё время",t:"b",s:1,f:c=>[c.rerolls,13]},
+  {id:"rr100",i:"🪙",n:"Азартный игрок",d:"100 перебросов за всё время",t:"g",s:1,f:c=>[c.rerolls,100]},
+  {id:"rags",i:"🤴",n:"Из грязи в князи",d:"После дня на 0 получи 12",t:"l",s:1,
+    f:c=>yes(c.S.some(x=>x.grade===0&&c.byK[kNum(x.k)+1]&&c.byK[kNum(x.k)+1].grade===12))},
+  {id:"stuck",i:"📻",n:"Заело",d:"У всех 5 пар один и тот же модификатор",t:"l",s:1,f:c=>yes(c.days.some(x=>new Set(x.day.pairs.map(p=>p.m)).size===1))},
+  {id:"even",i:"2️⃣",n:"Чётный день",d:"Все 5 дел — чётные числа",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.t%2===0)))},
+  {id:"asc",i:"🪜",n:"По порядку",d:"Числа дел идут строго по возрастанию",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every((p,i,a)=>!i||p.t>a[i-1].t)))},
+  {id:"desc",i:"🔻",n:"Обратный отсчёт",d:"Числа дел идут строго по убыванию",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every((p,i,a)=>!i||p.t<a[i-1].t)))},
+  {id:"palin",i:"🔄",n:"Палиндром",d:"Дела дня читаются одинаково с обеих сторон",t:"g",s:1,
+    f:c=>yes(c.days.some(x=>{const a=x.day.pairs.map(p=>p.t);return a[0]===a[4]&&a[1]===a[3]}))},
+  {id:"fullh",i:"🏠",n:"Фулл-хаус",d:"Одно дело выпало 3 раза, другое — 2",t:"l",s:1,
+    f:c=>yes(c.days.some(x=>{const m={};x.day.pairs.forEach(p=>m[p.t]=(m[p.t]||0)+1);return Object.values(m).sort().join()==="2,3"}))},
+  {id:"volun",i:"🙋",n:"Добровольно на спорт",d:"В «На выбор» выбери Спорт и сделай",t:"s",s:1,f:c=>yes(c.cnt(p=>p.t===13&&p.choice===10&&p.status===2))},
+  {id:"extra",i:"🍲",n:"Добавка",d:"В «На выбор» выбери дело, которое уже есть в этом дне",t:"b",s:1,
+    f:c=>yes(c.days.some(x=>x.day.pairs.some(p=>p.t===13&&p.choice&&x.day.pairs.some(o=>o!==p&&o.t===p.choice))))},
+  {id:"erikn",i:"🌜",n:"Эрик, ты спишь?",d:"Пара со звонком Эрику отмечена ночью",t:"s",s:1,f:c=>yes(c.cnt(p=>has(p,11)&&p.ts&&new Date(p.ts).getHours()<5))},
+  {id:"g11x3",i:"🥲",n:"Без пяти минут идеал",d:"Трижды получи 11",t:"s",s:1,f:c=>[c.S.filter(x=>x.grade===11).length,3]},
+  // ====== ЧЕТВЁРТАЯ ВОЛНА ======
+  // --- первые шаги в каждом деле ---
+  ...[["x = ?","❔"],["Первый сеанс","🎫"],["Первый звонок","🛎️"],["Перше слово","👶"],["2 + 2","➕"],["Первая страница","📄"],
+      ["Hello!","🅰️"],["Дефолтный кубик","🟧"],["print()","🖨️"],["Первая тренировка","👟"],["Первая идея","🐣"],["Первый штрих","🖊️"]]
+    .map(([n,i],j)=>({id:"f1_"+(j+1),i,n,d:null,task:j+1,need:1,t:"b",f:c=>[c.task[j+1]||0,1]})),
+  // --- 50 раз на ★5 ---
+  ...[["Гроссмейстер уравнений","♛"],["Главный критик года","📰"],["Гордость школы","🧑‍🎓"],["Академік мови","📘"],["Математический гений","🧠"],
+      ["Хранитель времён","⌛"],["Oxford approved","🎓"],["Мастер рендера","🌅"],["Clean code","🧼"],["Чемпион","🏆"],["Визионер","👁️"],["Художник-виртуоз","🎨"]]
+    .map(([n,i],j)=>({id:"q5x50_"+(j+1),i,n,d:null,task:j+1,need:50,star:1,t:"l",f:c=>[c.task5[j+1]||0,50]})),
+  // --- МИФ: 250 раз каждое дело ---
+  ...[["Иксоед","🌀"],["Живу в кинотеатре","🎪"],["Вечный студент","♾️"],["Душа мови","💙"],["Пифагор во плоти","🔺"],["Машина времени","🕳️"],
+      ["Second mother tongue","🌐"],["Блендер — моя стихия","🌋"],["Я и есть Python","🐍"],["Человек из стали","🦸"],["Ходячая идея","💡"],["Рембрандт","🖼️"]]
+    .map(([n,i],j)=>({id:"q250_"+(j+1),i,n,d:null,task:j+1,need:250,t:"m",f:c=>[c.task[j+1]||0,250]})),
+  // --- модификаторы, второй уровень ---
+  ...[[1,"Дзен","🪷",50],[2,"Сверхурочные","🗃️",50],[3,"Повелитель времени","🧙",50],[4,"Остров отдыха","🏝️",100],[5,"Экономист времени","💲",50],
+      [6,"Лайфхакер","🪛",50],[7,"Двойной агент","🦹",50],[8,"Сложный процент","🏧",50],[9,"Тяжёлая артиллерия","🏗️",50],[10,"Монах","📿",50],
+      [11,"Эрик уже не отвечает","📴",100],[12,"Чайная империя","🍃",250],[13,"Гастроном","🍔",100]]
+    .map(([m,n,i,k])=>({id:"mod2_"+m,i,n,d:`Сделай ${k} дел с модификатором «${MODS[m-1].n}»`,t:k>=250?"m":k>=100?"l":"g",
+      f:c=>[c.cnt(p=>(m===7?p.m===7:has(p,m))&&p.status===2),k]})),
+  // --- комбо двух дел за день ---
+  ...[["Алгоритмист","🧑‍💻",[1,9]],["Домашка по алгебре","📒",[1,3]],["Голова и мышцы","🏋️",[1,10]],["Графики функций","📉",[1,12]],
+      ["Учебный фильм","📽️",[2,3]],["Українське кіно","🎦",[2,4]],["Игры разума","♟️",[2,5]],["Как это сделано?","🔍",[2,8]],
+      ["Хакерский фильм","🕶️",[2,9]],["Вдохновение из кино","🪄",[2,11]],["Урок мови","🏫",[3,4]],["Контрольная","📋",[3,5]],
+      ["Атлас","🗺️",[3,6]],["Homework done","🎒",[3,7]],["Перекладач","🔤",[4,7]],["Писанка","🥚",[4,12]],["Поэт","🌹",[4,11]],
+      ["Геометрия в 3D","🔷",[5,8]],["Считай повторения","🔣",[5,10]],["History in English","🏺",[6,7]],["Батальная живопись","🗡️",[6,12]],
+      ["Workout","🤾",[7,10]],["Brainstorm","🌪️",[7,11]],["Анимация бега","🦿",[8,10]],["Концепт","🗂️",[8,11]],["Фитнес-трекер","⌚",[9,10]],
+      ["Генеративное искусство","🧬",[9,12]],["Мысли на пробежке","🏞️",[10,11]],["Наброски с натуры","🍃",[10,12]],["Мудборд","📌",[11,12]]]
+    .map(([n,i,ts],j)=>({id:"cmb2_"+(j+1),i,n,d:null,combo:ts,t:"b",f:c=>yes(c.combo(ts))})),
+  // --- дело + модификатор ---
+  ...[["Дополнительная задача","📝",1,2,0],["Сытный икс","🥪",1,13,0],["Звонок другу","🤙",1,11,1],["Сложное уравнение","🧗",1,9,0],
+      ["Только трейлер","🎞️",2,6,1],["Титры пропущены","⏩",2,5,0],["Кинообзор с Эриком","📡",2,11,0],["Чай и кино","🧋",2,12,0],
+      ["Расширенная версия","📀",2,8,0],["Перемена","⏸️",3,4,0],["Большая перемена","🍱",3,13,0],["Продлёнка","🕓",3,3,0],
+      ["Списать у Эрика","😏",3,11,1],["Тиха мова","🤐",4,10,0],["Вареники","🥟",4,13,1],["Чайок","🍵",4,12,0],
+      ["Процент сверху","💹",5,8,0],["Ноль — тоже число","0️⃣",5,1,1],["Задачка от Эрика","🧩",5,11,0],["Долгая история","🗞️",6,9,0],
+      ["Перерыв между эпохами","🏯",6,4,0],["Козацький куліш","🥘",6,13,1],["No YouTube","🔇",7,10,0],["English breakfast","🍳",7,13,1],
+      ["Immersion","🤿",7,3,0],["Рендер на час","🕹️",8,3,0],["Высокие полигоны","🗻",8,9,0],["Рендер в тишине","🔕",8,10,0],
+      ["Пончик с чаем","🧁",8,12,1],["Ниндзя-кодер","🥷",9,10,0],["Парное программирование","👥",9,11,1],["Обед за клавиатурой","⌨️",9,13,1],
+      ["Интерпретатор думает","🤔",9,4,1],["Подход и отдых","🛑",10,4,0],["Чай после пробежки","🫗",10,12,0],["+30 к выносливости","🔋",10,2,0],
+      ["Разминка","🤸",10,5,0],["Идеи за чаем","🍯",11,12,0],["Идея за обедом","🍝",11,13,1],["Тишина рождает идеи","🕯️",11,10,0],
+      ["Рисуй в тишине","🕊️",12,10,0],["Натюрморт","🍇",12,13,1],["Глазам отдых","👁️‍🗨️",12,4,1],["Большое полотно","🌄",12,9,0]]
+    .map(([n,i,T,M,sec],j)=>({id:"tm2_"+(j+1),i,n,d:`${DEFAULT_TASKS[T-1]} + «${MODS[M-1].n}» — сделано`,t:sec?"s":"b",s:sec||undefined,
+      f:c=>yes(c.cnt(p=>taskOf(p)===T&&has(p,M)&&p.status===2))})),
+  // --- идеальные дни недели и месяцы ---
+  ...[[1,"Понедельник? Не слышал","😎"],[2,"Вторник-победник","🎺"],[3,"Маленькая пятница","🦎"],[4,"После дождичка в четверг","🌦️"],
+      [5,"Пятничный финиш","🏁"],[6,"Суббота без лени","🛠️"],[0,"Воскресенье-откровенье","🌤️"]]
+    .map(([w,n,i])=>({id:"dow12_"+w,i,n,d:"Оценка 12 в "+["воскресенье","понедельник","вторник","среду","четверг","пятницу","субботу"][w],t:"g",
+      f:c=>yes(c.anyDay(x=>kDow(x.k)===w&&x.grade===12))})),
+  ...[["Крещенский рекорд","🥶"],["Февральская стужа","🌬️"],["Мартовский кот","🐈"],["Апрельский гром","⛈️"],["Майское цветение","🌸"],
+      ["Июньский зной","🌡️"],["Июльский шторм","🌊"],["Августовский звездопад","🔭"],["Сентябрьский бархат","🧣"],["Октябрьский листопад","🍄"],
+      ["Ноябрьская хандра? Нет!","☔"],["Декабрьское чудо","🦌"]]
+    .map(([n,i],j)=>({id:"mon12_"+(j+1),i,n,d:"Оценка 12 в "+["январе","феврале","марте","апреле","мае","июне","июле","августе","сентябре","октябре","ноябре","декабре"][j],t:"g",
+      f:c=>yes(c.anyDay(x=>Number(x.k.slice(5,7))===j+1&&x.grade===12))})),
+  // --- счётчики ---
+  {id:"s21",i:"🧲",n:"Привычка сформирована",d:"21 день подряд",t:"s",f:c=>[c.streak,21]},
+  {id:"s60",i:"🏹",n:"Два месяца в строю",d:"60 дней подряд",t:"g",f:c=>[c.streak,60]},
+  {id:"s90",i:"🧗",n:"Квартал",d:"90 дней подряд",t:"l",f:c=>[c.streak,90]},
+  {id:"s150",i:"🛤️",n:"Длинная дорога",d:"150 дней подряд",t:"l",f:c=>[c.streak,150]},
+  {id:"s500",i:"🌠",n:"Бесконечная серия",d:"500 дней подряд",t:"m",f:c=>[c.streak,500]},
+  {id:"s1000",i:"🔥",n:"Неугасимый",d:"1000 дней подряд",t:"m",f:c=>[c.streak,1000]},
+  {id:"d25",i:"🎈",n:"Четвертак",d:"Выполни 25 дел",t:"b",f:c=>[c.D.length,25]},
+  {id:"d150",i:"🚲",n:"Полторы сотни",d:"Выполни 150 дел",t:"s",f:c=>[c.D.length,150]},
+  {id:"d200",i:"🛵",n:"Двести",d:"Выполни 200 дел",t:"s",f:c=>[c.D.length,200]},
+  {id:"d300",i:"🏎️",n:"Спартанская тройка сотен",d:"Выполни 300 дел",t:"g",f:c=>[c.D.length,300]},
+  {id:"d750",i:"✈️",n:"Семьсот пятьдесят",d:"Выполни 750 дел",t:"l",f:c=>[c.D.length,750]},
+  {id:"d2000",i:"🚀",n:"Две тысячи",d:"Выполни 2000 дел",t:"m",f:c=>[c.D.length,2000]},
+  {id:"d5000",i:"🌌",n:"Пять тысяч",d:"Выполни 5000 дел",t:"m",f:c=>[c.D.length,5000]},
+  {id:"h25",i:"🕑",n:"Сутки в деле",d:"Наработай 25 часов",t:"b",f:c=>[Math.floor(c.minutes/60),25]},
+  {id:"h50",i:"🕔",n:"Полсотни часов",d:"Наработай 50 часов",t:"s",f:c=>[Math.floor(c.minutes/60),50]},
+  {id:"h1000",i:"🏛️",n:"Тысяча часов",d:"Наработай 1000 часов",t:"m",f:c=>[Math.floor(c.minutes/60),1000]},
+  {id:"pts250",i:"🪙",n:"Мелочь в кармане",d:"250 баллов в сумме оценок",t:"b",f:c=>[c.pts,250]},
+  {id:"pts500",i:"💵",n:"Первая зарплата",d:"500 баллов в сумме оценок",t:"s",f:c=>[c.pts,500]},
+  {id:"pts10k",i:"👑",n:"Король баллов",d:"10 000 баллов в сумме оценок",t:"m",f:c=>[c.pts,10000]},
+  {id:"st250",i:"🌟",n:"Звёздочка к звёздочке",d:"Собери 250 звёзд",t:"b",f:c=>[c.stars,250]},
+  {id:"st500",i:"🌃",n:"Звёздное небо",d:"Собери 500 звёзд",t:"s",f:c=>[c.stars,500]},
+  {id:"st10k",i:"🌞",n:"Своё солнце",d:"Собери 10 000 звёзд",t:"m",f:c=>[c.stars,10000]},
+  {id:"days7",i:"🗒️",n:"Первая неделя",d:"7 дней с оценкой",t:"b",f:c=>[c.S.length,7]},
+  {id:"days500",i:"🏯",n:"Пятьсот дней",d:"500 дней с оценкой",t:"l",f:c=>[c.S.length,500]},
+  {id:"days1000",i:"⛩️",n:"Тысяча дней",d:"1000 дней с оценкой",t:"m",f:c=>[c.S.length,1000]},
+  {id:"g12x100",i:"🌈",n:"Сто идеалов",d:"100 идеальных дней",t:"m",f:c=>[c.S.filter(x=>x.grade===12).length,100]},
+  // --- серии и паттерны ---
+  {id:"all5x3",i:"🎯",n:"Без осечек",d:"3 дня подряд все 5 дел сделаны",t:"s",f:c=>[c.run(x=>x.day.pairs.every(p=>p.status===2)),3]},
+  {id:"all5x7",i:"🛡️",n:"Неделя без осечек",d:"7 дней подряд все 5 дел сделаны",t:"g",f:c=>[c.run(x=>x.day.pairs.every(p=>p.status===2)),7]},
+  {id:"all5x30",i:"⚜️",n:"Месяц без осечек",d:"30 дней подряд все 5 дел сделаны",t:"l",f:c=>[c.run(x=>x.day.pairs.every(p=>p.status===2)),30]},
+  {id:"star7",i:"⭐",n:"Звёздная неделя",d:"7 дней подряд хотя бы одно дело на ★5",t:"s",f:c=>[c.run(x=>x.day.pairs.some(p=>p.status===2&&p.q===5)),7]},
+  {id:"godweek",i:"⚡",n:"Божественная неделя",d:"7 дней подряд — оценка 12",t:"m",f:c=>[c.run(x=>x.grade===12),7]},
+  {id:"godmonth",i:"🌕",n:"Идеальный месяц",d:"30 дней подряд — оценка 12",t:"m",f:c=>[c.run(x=>x.grade===12),30]},
+  {id:"goodmonth",i:"📅",n:"Отличный месяц",d:"Календарный месяц целиком, средняя 10+",t:"l",f:c=>yes(c.monthAvg(10))},
+  {id:"stablem",i:"⚓",n:"Стабильный месяц",d:"Календарный месяц целиком, ни дня ниже 7",t:"g",f:c=>yes(c.monthMin(7))},
+  {id:"perfwe",i:"🏝️",n:"Идеальные выходные",d:"Суббота и воскресенье — обе 12",t:"l",
+    f:c=>yes(c.S.some(x=>kDow(x.k)===6&&x.grade===12&&c.byK[kNum(x.k)+1]&&c.byK[kNum(x.k)+1].grade===12))},
+  {id:"phoenix5",i:"🔥",n:"Птица феникс",d:"5 раз восстань из пепла (≤3 → 10+)",t:"l",
+    f:c=>[c.S.filter(x=>x.grade<=3&&c.byK[kNum(x.k)+1]&&c.byK[kNum(x.k)+1].grade>=10).length,5]},
+  {id:"fatal7",i:"🎲",n:"Фаталист",d:"7 дней подряд без перебросов",t:"s",f:c=>[c.run(x=>!x.day.rerolls),7]},
+  {id:"fate50",i:"🧿",n:"Судьба благосклонна",d:"50 дней без перебросов",t:"g",f:c=>[c.S.filter(x=>!x.day.rerolls).length,50]},
+  {id:"fate100",i:"♾️",n:"Избранный",d:"100 дней без перебросов",t:"l",f:c=>[c.S.filter(x=>!x.day.rerolls).length,100]},
+  {id:"iron",i:"🦾",n:"Железный человек",d:"План на 10+ часов — и оценка 10+",t:"l",f:c=>yes(c.anyDay(x=>x.grade>=10&&x.day.pairs.reduce((a,p)=>a+duration(p),0)>=600))},
+  {id:"mara10",i:"🏃‍♂️",n:"Марафонская серия",d:"10 дел длиной 2+ часа",t:"g",f:c=>[c.cnt(p=>p.status===2&&duration(p)>=120),10]},
+  {id:"hours24",i:"🕐",n:"Круглосуточно",d:"Отмечай дела в каждый из 24 часов суток",t:"l",f:c=>[c.hoursSeen,24]},
+  // --- праздники и даты ---
+  {id:"h_jan22",i:"🤝",n:"День Соборності",d:"Отыграй 22 января",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-01-22")))},
+  {id:"h_jun28",i:"📜",n:"День Конституції",d:"Отыграй 28 июня",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-06-28")))},
+  {id:"h_oct1",i:"🛡️",n:"День захисників",d:"Сделай Спорт 1 октября",t:"g",f:c=>yes(c.dayTask("-10-01",10))},
+  {id:"h_dec6",i:"🎖️",n:"День ЗСУ",d:"Сделай Спорт 6 декабря",t:"g",f:c=>yes(c.dayTask("-12-06",10))},
+  {id:"h_nov9",i:"✍️",n:"День писемності",d:"Сделай Украинский 9 ноября",t:"g",f:c=>yes(c.dayTask("-11-09",4))},
+  {id:"h_apr12",i:"🧑‍🚀",n:"День космонавтики",d:"Отыграй 12 апреля",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-04-12")))},
+  {id:"h_apr22",i:"🌍",n:"День Земли",d:"Оценка 7+ 22 апреля",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-04-22")&&x.grade>=7))},
+  {id:"h_jun1",i:"🧸",n:"День защиты детей",d:"Отыграй 1 июня",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-06-01")))},
+  {id:"h_mar1",i:"🌱",n:"Первый день весны",d:"Отыграй 1 марта",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-03-01")))},
+  {id:"h_mar8",i:"💐",n:"8 Березня",d:"Отыграй 8 марта",t:"s",f:c=>yes(c.anyDay(x=>x.k.endsWith("-03-08")))},
+  {id:"h_may4",i:"🌌",n:"May the 4th",d:"Отыграй 4 мая",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-05-04")))},
+  {id:"h_may25",i:"🧺",n:"Не забудь полотенце",d:"Отыграй 25 мая",t:"s",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-05-25")))},
+  {id:"h_dec22",i:"🌚",n:"Самая длинная ночь",d:"Отметь дело ночью 22 декабря",t:"g",s:1,f:c=>yes(c.cnt(p=>p.ts&&(d=>d.getMonth()===11&&d.getDate()===22&&d.getHours()<5)(new Date(p.ts))))},
+  {id:"h_jun21",i:"🌞",n:"Самый длинный день",d:"Сделай все 5 дел 21 июня",t:"g",s:1,f:c=>yes(c.anyDay(x=>x.k.endsWith("-06-21")&&x.day.pairs.every(p=>p.status===2)))},
+  // --- секретные паттерны ---
+  {id:"zebra",i:"🦓",n:"Зебра",d:"Отметки по порядку: ✓ ✗ ✓ ✗ ✓",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.map(p=>p.status).join()==="2,0,2,0,2"))},
+  {id:"lastm",i:"⏰",n:"В последний момент",d:"Отметки: ✗ ✗ ✗ ✗ ✓",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.map(p=>p.status).join()==="0,0,0,0,2"))},
+  {id:"almost",i:"😮‍💨",n:"Почти",d:"Отметки: ✓ ✓ ✓ ✓ ✗",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.map(p=>p.status).join()==="2,2,2,2,0"))},
+  {id:"tired",i:"🪫",n:"Выдохся",d:"Все сделаны, звёзды по порядку: 5, 4, 3, 2, 1",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.status===2)&&x.day.pairs.map(p=>p.q).join()==="5,4,3,2,1"))},
+  {id:"accel",i:"🏎️",n:"Разогнался",d:"Все сделаны, звёзды по порядку: 1, 2, 3, 4, 5",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.status===2)&&x.day.pairs.map(p=>p.q).join()==="1,2,3,4,5"))},
+  {id:"half1",i:"◀️",n:"Первая половина",d:"Все дела дня — с номерами 1–6",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.t<=6)))},
+  {id:"half2",i:"▶️",n:"Вторая половина",d:"Все дела дня — с номерами 7–13",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.t>=7)))},
+  {id:"prime",i:"🔢",n:"Простой день",d:"Все дела дня — простые числа",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>[2,3,5,7,11,13].includes(p.t))))},
+  {id:"fibo",i:"🐚",n:"Фибоначчи",d:"Все дела дня — числа Фибоначчи",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>[1,2,3,5,8,13].includes(p.t))))},
+  {id:"overload",i:"🏋️‍♀️",n:"Перегруз",d:"Все 5 модификаторов добавляют время",t:"l",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>effMods(p).every(m=>[2,3,8,9].includes(m)))))},
+  {id:"resort",i:"🏖️",n:"Курорт",d:"Все 5 модификаторов урезают время",t:"l",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>effMods(p).every(m=>[5,6].includes(m)))))},
+  {id:"buffet",i:"🍽️",n:"Шведский стол",d:"Чай или еда в 3 парах за день",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.filter(p=>has(p,12)||has(p,13)).length>=3))},
+  {id:"erik3",i:"📟",n:"Эрик на быстром наборе",d:"3 звонка Эрику за день",t:"g",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.filter(p=>has(p,11)).length>=3))},
+  {id:"mirrorday",i:"🪩",n:"Зеркальный день",d:"Во всех 5 парах число дела = числу модификатора",t:"m",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.t===p.m)))},
+  {id:"ladder",i:"🪜",n:"Ступеньки",d:"4 дня подряд оценка растёт ровно на 1",t:"g",s:1,f:c=>yes(c.ladder)},
+  {id:"down3",i:"🛝",n:"Горка",d:"Три дня подряд: 12, 11, 10",t:"g",s:1,f:c=>yes(c.S.some(x=>{const n=kNum(x.k),a=c.byK[n+1],b=c.byK[n+2];return x.grade===12&&a&&a.grade===11&&b&&b.grade===10}))},
+  {id:"prodigal",i:"🧳",n:"Блудный сын",d:"Вернись после перерыва в 30+ дней",t:"s",s:1,f:c=>yes(c.S.some((x,i)=>i>0&&kNum(x.k)-kNum(c.S[i-1].k)>=31))},
+  {id:"nightshift",i:"🦇",n:"Ночная смена",d:"Все 5 дел отмечены между 00:00 и 05:00",t:"l",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.every(p=>p.status!==null&&p.ts&&new Date(p.ts).getHours()<5)))},
+  {id:"ontheh",i:"🕰️",n:"Пунктуальный",d:"10 раз отметь дело ровно в hh:00",t:"g",s:1,f:c=>[c.cnt(p=>p.ts&&new Date(p.ts).getMinutes()===0),10]},
+  {id:"easyday",i:"🍃",n:"Лёгкий день",d:"План на весь день — 3 часа или меньше",t:"s",s:1,f:c=>yes(c.days.some(x=>x.day.pairs.reduce((a,p)=>a+duration(p),0)<=180))},
+  // --- мета ---
+  {id:"o150",i:"🎒",n:"Собиратель",d:"Открой 150 других достижений",t:"g",f:()=>[0,150]},
+  {id:"o200",i:"🧳",n:"Охотник за трофеями",d:"Открой 200 других достижений",t:"l",f:()=>[0,200]},
+  {id:"o300",i:"🏺",n:"Хранитель музея",d:"Открой 300 других достижений",t:"l",f:()=>[0,300]},
+  {id:"o400",i:"🗝️",n:"Почти всё",d:"Открой 400 других достижений",t:"m",f:()=>[0,400]},
+  {id:"sec25",i:"🕶️",n:"Тайный агент",d:"Открой 25 секретных достижений",t:"l",f:()=>[0,25]},
+  {id:"sec50",i:"🧩",n:"Разгадал все загадки",d:"Открой 50 секретных достижений",t:"m",f:()=>[0,50]},
+  {id:"allb",i:"🥉",n:"Бронзовый век",d:"Открой все бронзовые достижения",t:"g",f:()=>[0,1]},
+  {id:"alls",i:"🥈",n:"Серебряный век",d:"Открой все серебряные достижения",t:"l",f:()=>[0,1]},
+  {id:"allg",i:"🥇",n:"Золотой век",d:"Открой все золотые достижения",t:"m",f:()=>[0,1]},
+  {id:"absolute",i:"🌀",n:"Абсолют",d:"Открой все остальные достижения",t:"m",f:()=>[0,1]},
+  {id:"secrets",i:"🕵️",n:"Охотник за секретами",d:"Открой 10 секретных достижений",t:"g",f:()=>[0,10]},
+  {id:"master2",i:"🏛️",n:"Великий коллекционер",d:"Открой 100 других достижений",t:"l",f:()=>[0,100]},
+  {id:"master",i:"🏆",n:"Коллекционер",d:"Открой 40 других достижений",t:"l",f:()=>[0,40]}
+];
+
+function achState(){
+  const c=achCtx();
+  const res=ACH.map(a=>{const [cur,max]=a.f(c);return {a,cur:Math.min(cur,max),max,done:cur>=max}});
+  const META=["master","master2","secrets","o150","o200","o300","o400","sec25","sec50","allb","alls","allg","absolute"];
+  const base=res.filter(r=>!META.includes(r.a.id));
+  const other=base.filter(r=>r.done).length;
+  const sec=base.filter(r=>r.done&&r.a.s).length;
+  const set=(id,v,n)=>{const r=res.find(x=>x.a.id===id);r.cur=Math.min(v,n);r.done=v>=n};
+  set("o150",other,150);set("o200",other,200);set("o300",other,300);set("o400",other,400);
+  set("sec25",sec,25);set("sec50",sec,50);
+  const tierAll=t=>{const a=base.filter(r=>r.a.t===t);return a.length&&a.every(r=>r.done)?1:0};
+  const MET=["allb","alls","allg","absolute"];
+  const nb=base.filter(r=>!MET.includes(r.a.id));
+  set("allb",nb.filter(r=>r.a.t==="b"&&r.done).length===nb.filter(r=>r.a.t==="b").length?1:0,1);
+  set("alls",nb.filter(r=>r.a.t==="s"&&r.done).length===nb.filter(r=>r.a.t==="s").length?1:0,1);
+  set("allg",nb.filter(r=>r.a.t==="g"&&r.done).length===nb.filter(r=>r.a.t==="g").length?1:0,1);
+  set("absolute",nb.filter(r=>r.done).length===nb.length?1:0,1);
+  set("master",other,40);set("master2",other,100);set("secrets",sec,10);
+  return res;
+}
+function achDesc(a){
+  const T=db.settings.tasks;
+  if(a.task)return a.star?`Сделай «${T[a.task-1]}» на ★5 ${a.need} раз`:`Выполни «${T[a.task-1]}» ${a.need||10} раз`;
+  if(a.combo)return "За день сделай "+a.combo.map(t=>"«"+T[t-1]+"»").join(" и ");
+  return a.d}
+
+let achQueue=[],achShowing=false;
+function checkAch(silent){
+  if(!db.ach)db.ach={};
+  const fresh=[];
+  achState().forEach(r=>{if(r.done&&!db.ach[r.a.id]){db.ach[r.a.id]=curKey();fresh.push(r.a)}});
+  if(fresh.length){
+    try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
+    if(!silent){achQueue.push(...fresh);showAch()}
+  }
+}
+function showAch(){
+  if(achShowing||!achQueue.length)return;
+  achShowing=true;const a=achQueue.shift();
+  const e=$("achPop");
+  e.innerHTML=`<div class="ai">${a.i}</div><div><div class="at" style="color:${TIERS[a.t].c}">Достижение · ${TIERS[a.t].n}</div><div class="an">${a.n}</div></div>`;
+  e.classList.add("on");buzz(VIB[a.t]);tone(SND[a.t]);
+  setTimeout(()=>{e.classList.remove("on");setTimeout(()=>{achShowing=false;showAch()},350)},2600);
+}
+let achF="all";
+const FILT=[["all","Все"],["done","Открытые"],["near","Близко"],["sec","Секретные"],["b","🥉 Бронза"],["s","🥈 Серебро"],["g","🥇 Золото"],["l","💜 Легенда"],["m","🔥 Миф"]];
+function setF(f){achF=f;renderAch()}
+function renderAch(){
+  const v=$("v-ach");let st=achState();if(!db.ach)db.ach={};
+  const total=st.length;
+  const fl=achF;
+  if(fl==="done")st=st.filter(r=>r.done);
+  else if(fl==="near")st=st.filter(r=>!r.done&&r.max>1&&r.cur/r.max>=0.5);
+  else if(fl==="sec")st=st.filter(r=>r.a.s);
+  else if(fl!=="all")st=st.filter(r=>r.a.t===fl);
+  const open=achState().filter(r=>r.done).length;
+  const card=r=>{
+    const a=r.a,T=TIERS[a.t],hidden=a.s&&!r.done;
+    const prog=!r.done&&r.max>1?`<div class="bar" style="height:6px;margin-top:6px"><i style="width:${r.cur/r.max*100}%"></i></div><div class="ap">${r.cur}/${r.max}</div>`:"";
+    const when=r.done&&db.ach[a.id]?`<div class="ap">✓ ${fmtDate(db.ach[a.id])}</div>`:"";
+    return `<div class="ach ${r.done?"got":""}" style="--tc:${T.c}">
+      <div class="ai">${hidden?"❓":a.i}</div>
+      <div style="flex:1;min-width:0"><div class="an">${hidden?"Секретное достижение":a.n}</div>
+      <div class="ad">${hidden?"Откроется само, когда случится что-то особенное…":achDesc(a)}</div>${prog}${when}</div>
+      <div class="tier">${T.n}</div></div>`};
+  v.innerHTML=`<div class="card grade" style="padding:16px">
+      <div class="big" style="font-size:44px">🏆 ${open}<span class="of" style="font-size:20px"> / ${total}</span></div>
+      <div class="bar"><i style="width:${open/total*100}%"></i></div></div>
+    <div class="fl">${FILT.map(([k,n])=>`<button class="${k===fl?"on":""}" onclick="setF('${k}')">${n}</button>`).join("")}</div>
+    ${fl==="near"?"":`<h2>Открытые (${st.filter(r=>r.done).length})</h2>${st.filter(r=>r.done).map(card).join("")||`<div class="muted" style="padding:6px 4px">Здесь пока ничего</div>`}`}
+    ${fl==="done"?"":`<h2>${fl==="near"?"Близко к открытию":"Ещё впереди"} (${st.filter(r=>!r.done).length})</h2>${st.filter(r=>!r.done).sort((x,y)=>(y.cur/y.max)-(x.cur/x.max)).map(card).join("")||`<div class="muted" style="padding:6px 4px">Здесь пока ничего (близко = прогресс от 50%)</div>`}`}`;
+}
+
+/* ---------- settings ---------- */
+function renderSet(){renderOpts();$("baseMin").value=db.settings.base;$("dayStart").value=db.settings.dayStart??5;$("tasksTxt").value=db.settings.tasks.join("\n")}
+function saveSettings(){
+  const b=parseInt($("baseMin").value,10);
+  const lines=$("tasksTxt").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(lines.length!==13){toast("Нужно ровно 13 дел (сейчас "+lines.length+")");return}
+  const ds=parseInt($("dayStart").value,10);db.settings.dayStart=ds>=0&&ds<=12?ds:5;db.settings.base=b>=5?b:60;db.settings.tasks=lines;save();toast("Сохранено ✓");
+}
+function resetTasks(){$("tasksTxt").value=DEFAULT_TASKS.join("\n")}
+function exportData(){
+  db.lastExport=Date.now();save();
+  const blob=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="randomizer-backup-"+todayKey()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.days)throw 0;db=d;save();renderSet();toast("Импортировано ✓")}catch(e){toast("Не тот файл")}};
+  r.readAsText(f);inp.value="";
+}
+function wipe(){if(confirm("Точно удалить всю историю и настройки?")){try{localStorage.removeItem(BK)}catch(e){}
+  db={settings:{base:60,tasks:DEFAULT_TASKS.slice()},days:{}};save();renderSet();toast("Удалено")}}
+
+/* ---------- nav ---------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
+  $("v-"+b.dataset.v).classList.add("on");
+  if(b.dataset.v==="today"){if(!keepView)viewKey=null;keepView=false;renderToday()}
+  if(b.dataset.v==="stats")renderStats();
+  if(b.dataset.v==="set")renderSet();
+  if(b.dataset.v==="ach")renderAch();
+  window.scrollTo(0,0);
+});
+applyTheme();checkAch(true);checkLevel(true);renderToday();
+if(restoredFromBak)toast("Данные восстановлены из автокопии");
+if(db.timer&&db.timer.run)startTick();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+function setOff(t,ok){const e=document.getElementById("offStat");if(e){e.textContent=t;e.style.color=ok?"var(--good)":"var(--muted)"}}
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  setOff("⏳ Офлайн-режим настраивается… не закрывай приложение",false);
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{
+    setOff("✅ Офлайн-режим готов — можно без интернета",true);
+    if(!localStorage.getItem("offToast")){toast("✅ Офлайн-режим готов");try{localStorage.setItem("offToast","1")}catch(e){}}
+  }).catch(()=>setOff("❌ Офлайн-режим не включился. Открой через Chrome по ссылке github.io",false));
+}else{setOff("❌ Офлайн-режим работает только при открытии с сайта (github.io), не из файла",false)}
+</script>
+</body>
+</html>
